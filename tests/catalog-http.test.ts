@@ -19,7 +19,7 @@ test('HTTP catalog serves localized public content, validates filters and partit
     await client.query("INSERT INTO ck.catalog_revision (item_id,rev,payload,origin,license_id,attribution,effective_at) VALUES ($1,1,'{}','original','fixture','Test fixture','2026-01-01')", [policyId]);
     for (const locale of locales) await client.query('INSERT INTO ck.catalog_text VALUES ($1,1,$2,$3,$4,$5)',
       [policyId, locale, 'Title ' + locale, 'Summary ' + locale, 'Published ' + locale]);
-    await publishLocalizedRevision(client, { itemId: policyId, revision: 1, itemVersion: 1, editVersion: 6 });
+    await publishLocalizedRevision(client, { itemId: policyId, revision: 1, itemVersion: 1, editVersion: 1 + locales.length });
     await withHttp(catalogHttp({ withClient: work => work(client) }), async origin => {
       const fetchPath = (path: string, init?: RequestInit) => fetch(origin + '/api/v1' + path, init);
       const resource = '/catalog/palette/forest-study';

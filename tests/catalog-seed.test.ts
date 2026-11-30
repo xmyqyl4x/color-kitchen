@@ -41,3 +41,29 @@ test('invalid provenance or conflicting seed revisions do not publish partial da
     assert.equal((await getCatalogEntry(client, 'palette', 'forest-study', 'en'))?.revision, 1);
   });
 });
+
+test('upgrading a five-locale database to ten locales seals revision two idempotently without mutating revision one', async () => {
+  const { fileURLToPath } = await import('node:url');
+  const pg = await import('pg');
+  const { migrate, migrationFolder, readMigrations } = await import('../src/db/migrate.js');
+  const { withTestDatabase } = await import('./postgres.js');
+  const legacyLocales = ['en', 'fr', 'es', 'pt', 'de'] as const;
+  await withTestDatabase(async url => {
+    const client = new pg.default.Client({ connectionString: url });
+    await client.connect();
+    try {
+      const migrations = await readMigrations(fileURLToPath(migrationFolder));
+      await migrate(client, migrations.filter(row => row.version <= '0010'));
+      assert.deepEqual(await seedCatalog(client, sampleCatalog, legacyLocales), { inserted: 5, unchanged: 0 });
+      await migrate(client, migrations);
+      assert.deepEqual(await seedCatalog(client, sampleCatalog), { inserted: 5, unchanged: 0 });
+      assert.deepEqual(await seedCatalog(client, sampleCatalog), { inserted: 0, unchanged: 5 });
+      assert.equal((await getCatalogEntry(client, 'palette', 'forest-study', 'ar'))?.revision, 2);
+      assert.equal((await getCatalogEntry(client, 'palette', 'forest-study', 'it'))?.title, 'Studio nel bosco');
+      await assert.rejects(seedCatalog(client, [{ ...sampleCatalog[0], colors: ['#000000', '#FFFFFF'] }]), /conflict/);
+    } finally {
+      await client.end();
+    }
+  });
+});
+

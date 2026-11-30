@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { advertisingEligibility } from '../operations/consent.js';
 import { trustText } from './trust-text.js';
-import { locales, type Locale } from '../model/locales.js';
+import { localeDirection, locales, type Locale } from '../model/locales.js';
 import { topicPath, type DiscoveryTopic } from './discovery-topics.js';
 import { pageSeo, seoKeywords, seoLabels } from './seo-text.js';
 import { createRoutes, exploreRoutes, helpRoutes, languageNames, screenTitle, webText, type Screen } from './strings.js';
@@ -51,7 +51,10 @@ function contentSecurityPolicy(options: Readonly<{ allowEmbedding?: boolean; ad?
 export const pathFor = (locale: Locale, screen: Screen, slug?: string) =>
   '/' + locale + (screen ? '/' + screen : '') + (slug ? '/' + slug : '');
 
-const socialLocales = { en: 'en_US', fr: 'fr_FR', es: 'es_ES', pt: 'pt_PT', de: 'de_DE' } as const;
+const socialLocales: Record<Locale, string> = {
+  en: 'en_US', fr: 'fr_FR', es: 'es_ES', pt: 'pt_PT', de: 'de_DE',
+  it: 'it_IT', sv: 'sv_SE', pl: 'pl_PL', tr: 'tr_TR', ar: 'ar_AR',
+};
 type Crumb = { name: string; path: string };
 
 function searchHead(url: URL, locale: Locale, title: string, description: string, localPath: (language: Locale) => string,
@@ -196,7 +199,7 @@ export function renderShell(request: Request, options: Readonly<{
   const googleTagHead = googleTagId
     ? `\n    <script async src="https://www.googletagmanager.com/gtm.js?id=${html(googleTagId)}"></script>\n    <script>${googleTagInlineScript}</script>`
     : '';
-  const markup = `<!doctype html><html lang="${locale}"><head>${googleTagHead}
+  const markup = `<!doctype html><html lang="${locale}" dir="${localeDirection(locale)}"><head>${googleTagHead}
     <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
     <title>${html(fullTitle)}</title>
     <meta name="description" content="${html(description)}">
@@ -229,6 +232,7 @@ export function renderShell(request: Request, options: Readonly<{
   return new Response(request.method === 'HEAD' ? null : markup, { status, headers: {
     'Content-Type': 'text/html; charset=utf-8', 'Content-Language': locale,
     'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'strict-origin-when-cross-origin',
+    ...(url.protocol === 'https:' ? { 'Strict-Transport-Security': 'max-age=31536000; includeSubDomains' } : {}),
     ...(index ? {} : { 'X-Robots-Tag': 'noindex' }),
     'Content-Security-Policy': contentSecurityPolicy({ allowEmbedding: options.allowEmbedding, ad, googleTagId }),
     'Set-Cookie': 'ck_locale=' + locale + '; Path=/; Max-Age=31536000; SameSite=Lax' + (url.protocol === 'https:' ? '; Secure' : ''),

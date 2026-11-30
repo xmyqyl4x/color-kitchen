@@ -22,8 +22,9 @@ test('localized home and entry routes render from the running server with publis
           assert.equal(response?.status(), 200);
           assert.equal(response?.headers()['content-language'], locale);
           assert.equal(await page.locator('html').getAttribute('lang'), locale);
+          assert.equal(await page.locator('html').getAttribute('dir'), locale === 'ar' ? 'rtl' : 'ltr');
           assert.equal(await page.locator('link[rel="canonical"]').getAttribute('href'), origin + '/' + locale);
-          assert.equal(await page.locator('link[rel="alternate"]').count(), 6);
+          assert.equal(await page.locator('link[rel="alternate"]').count(), locales.length + 1);
           assert.equal((await page.locator('main h1').innerText()).trim(), webText(locale, 'heading'));
           assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
         }

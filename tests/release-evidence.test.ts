@@ -33,6 +33,6 @@ test('incomplete translations, failed output readers and private ad requests kee
   const broken = { ...evidence, content: { ...evidence.content, locales: ['en', 'fr'] },
     checks: { ...evidence.checks, 'output-readers': { result: 'fail' }, 'private-egress': { result: 'fail' } } };
   assert.deepEqual(validateStagingEvidence(broken, candidate), [
-    'content digest and all five locales', 'output-readers', 'private-egress',
+    'content digest and all supported locales', 'output-readers', 'private-egress',
   ]);
 });

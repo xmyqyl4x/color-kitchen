@@ -51,7 +51,7 @@ export function validateStagingEvidence(input: unknown, candidate: {
       !https(database.reuseMap)) errors.push('database target, ledger, owner and reuse map');
   if (!digest.test(String(content.digest ?? '')) || !Array.isArray(content.locales) ||
       content.locales.length !== locales.length || !locales.every(locale => (content.locales as unknown[]).includes(locale))) {
-    errors.push('content digest and all five locales');
+    errors.push('content digest and all supported locales');
   }
   if (!digest.test(String(rollback.previousImage ?? '')) || rollback.previousImage === candidate.image ||
       !matches(rollback.restoredAlias, alias) || rollback.restoredAlias === database.stagingAlias ||

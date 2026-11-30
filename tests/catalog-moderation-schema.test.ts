@@ -15,12 +15,13 @@ test('staff metadata upgrades current catalog content and keeps publication and 
     const client = new pg.Client({ connectionString: url });
     await client.connect();
     try {
+      const legacyLocales = ['en', 'fr', 'es', 'pt', 'de'] as const;
       const migrations = await readMigrations(fileURLToPath(migrationFolder));
       await migrate(client, migrations.filter(row => row.version <= '0006'));
-      await seedCatalog(client, sampleCatalog);
-      async function published() {
+      await seedCatalog(client, sampleCatalog, legacyLocales);
+      async function published(activeLocales: readonly (typeof locales)[number][] = legacyLocales) {
         const result = [];
-        for (const locale of locales) result.push(await publicCatalogDetail(client, 'palette', 'forest-study', locale));
+        for (const locale of activeLocales) result.push(await publicCatalogDetail(client, 'palette', 'forest-study', locale));
         return result;
       }
       const original = await published();
@@ -42,8 +43,11 @@ test('staff metadata upgrades current catalog content and keeps publication and 
         [randomUUID(), item, version, tenant, staff]);
       await assert.rejects(review('1'), { code: '23503' });
       await client.query("INSERT INTO ck.catalog_staff (organization_id,principal_id,role) VALUES ($1,$2,'publisher')", [tenant, staff]);
-      await client.query(`INSERT INTO ck.catalog_text (item_id,rev,locale,title,summary,body)
-        SELECT item_id,2,locale,title || ' (edited)',summary,body FROM ck.catalog_text WHERE item_id=$1 AND rev=1`, [item]);
+      for (const locale of locales) {
+        const entry = sampleCatalog[0].translations[locale];
+        await client.query('INSERT INTO ck.catalog_text (item_id,rev,locale,title,summary,body) VALUES ($1,2,$2,$3,$4,NULL)',
+          [item, locale, entry.title + ' (edited)', entry.summary]);
+      }
       const complete = (await coverage()).rows[0];
       assert.deepEqual(complete.missing_locales, []);
       await review(complete.edit_version);
@@ -52,6 +56,7 @@ test('staff metadata upgrades current catalog content and keeps publication and 
         FROM ck.catalog_item AS i JOIN ck.catalog_revision AS r USING (item_id) WHERE i.item_id=$1 AND r.rev=$2`, [item, revision]);
       await switchTo(2);
       assert.notDeepEqual(await published(), original);
+      assert.equal((await published(locales)).every(entry => entry?.entry.revision === 2), true);
       await switchTo(1);
       assert.deepEqual(await published(), original);
       assert.deepEqual((await history()).rows, [

@@ -8,7 +8,7 @@ import { withBrowserPage } from './browser.js';
 import { withHttp } from './http.js';
 import { withMigratedDatabase } from './postgres.js';
 
-test('release surfaces preserve five language landmarks and private tool reflow at 320 CSS pixels', async () => {
+test('release surfaces preserve ten language landmarks and private tool reflow at 320 CSS pixels', async () => {
   await withMigratedDatabase(async client => {
     await seedCatalog(client, sampleCatalog);
     const web = webHttp({ withClient: work => work(client), adFrameUrl: 'https://ads.example.test/fixture' });
@@ -22,7 +22,8 @@ test('release surfaces preserve five language landmarks and private tool reflow 
         const home = await page.goto(origin + '/' + locale);
         assert.equal(home?.headers()['content-language'], locale);
         assert.equal(await page.locator('html').getAttribute('lang'), locale);
-        assert.equal(await page.locator('[rel=alternate][hreflang]').count(), 6);
+        assert.equal(await page.locator('html').getAttribute('dir'), locale === 'ar' ? 'rtl' : 'ltr');
+        assert.equal(await page.locator('[rel=alternate][hreflang]').count(), locales.length + 1);
         await page.keyboard.press('Tab');
         assert.equal(await page.locator(':focus').getAttribute('href'), '#main');
         await page.keyboard.press('Enter');

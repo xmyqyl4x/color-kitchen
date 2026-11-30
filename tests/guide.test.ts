@@ -24,8 +24,12 @@ const raw = (message: string) => ({
 test('hosted Guide accepts explicit submissions in every locale and forwards only approved fields', async () => {
   const received: GuideProviderInput[] = [];
   const events: unknown[] = [];
-  const translated = { en: 'Try a darker color.', fr: 'Essayez une teinte plus foncée.', es: 'Prueba un tono más oscuro.',
-    pt: 'Experimente um tom mais escuro.', de: 'Probieren Sie einen dunkleren Farbton.' } as const;
+  const translated = {
+    en: 'Try a darker color.', fr: 'Essayez une teinte plus foncée.', es: 'Prueba un tono más oscuro.',
+    pt: 'Experimente um tom mais escuro.', de: 'Probieren Sie einen dunkleren Farbton.',
+    it: 'Prova un colore più scuro.', sv: 'Prova en mörkare färg.', pl: 'Wypróbuj ciemniejszy kolor.',
+    tr: 'Daha koyu bir renk deneyin.', ar: 'جرّب لوناً أغمق.',
+  } as const;
   const provider = { async generate(request: GuideProviderInput) { received.push(request); return raw(translated[request.locale]); } };
   const deps = { provider, admission, now: () => when, measure: (event: unknown) => events.push(event) };
   const notSent = await askColorGuide({ ...base, submitted: false }, deps);
@@ -81,7 +85,7 @@ test('budgets, timeout, provider errors and invalid structured results preserve 
   assert.deepEqual(unavailable, { mode: 'hosted', status: 'error', code: 'unavailable', localAvailable: true });
   const local = locales.map(locale => localColorGuide(locale, { kind: 'palette', options: { seed: 8 } }));
   assert(local.every(result => result.mode === 'local' && result.suggestion.colors.length === 5));
-  assert.equal(new Set(local.map(result => result.label)).size, 5);
+  assert.equal(new Set(local.map(result => result.label)).size, locales.length);
 });
 
 test('the AI SDK adapter produces structured output with the mock model and applies one undoable suggestion', async () => {

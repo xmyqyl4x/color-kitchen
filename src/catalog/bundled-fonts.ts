@@ -3,11 +3,15 @@ import { sampleCatalog } from './sample-data.js';
 import type { CatalogSeed } from './seed.js';
 
 type BundledFont = Extract<CatalogSeed, { kind: 'font' }>;
-type Summary = readonly [en: string, fr: string, es: string, pt: string, de: string];
+type Summary = readonly [
+  en: string, fr: string, es: string, pt: string, de: string,
+  it: string, sv: string, pl: string, tr: string, ar: string,
+];
 const googleFontsRevision = '06bfe0d62a98375cb09c942fa18e68bd32cff057';
 
 function font(id: number, slug: string, family: string, category: FontCategory, attribution: string,
-  [folder, filename, sourceDigest]: readonly [string, string, string], [en, fr, es, pt, de]: Summary,
+  [folder, filename, sourceDigest]: readonly [string, string, string],
+  [en, fr, es, pt, de, it, sv, pl, tr, ar]: Summary,
   weightRange?: FontWeightRange, scripts: FontDefinition['scripts'] = ['Latn']): BundledFont {
   const directory = `ofl/${folder}`;
   return {
@@ -16,8 +20,12 @@ function font(id: number, slug: string, family: string, category: FontCategory, 
     sourceUri: `https://github.com/google/fonts/tree/${googleFontsRevision}/${directory}`,
     licenseUri: `https://github.com/google/fonts/blob/${googleFontsRevision}/${directory}/OFL.txt`,
     sourceDigest, filename, notice: filename.replace(/-(?:Regular|Variable)\.ttf$/, '-OFL.txt'), weight: 400, weightRange, scripts,
-    translations: { en: { title: family, summary: en }, fr: { title: family, summary: fr }, es: { title: family, summary: es },
-      pt: { title: family, summary: pt }, de: { title: family, summary: de } },
+    translations: {
+      en: { title: family, summary: en }, fr: { title: family, summary: fr }, es: { title: family, summary: es },
+      pt: { title: family, summary: pt }, de: { title: family, summary: de }, it: { title: family, summary: it },
+      sv: { title: family, summary: sv }, pl: { title: family, summary: pl }, tr: { title: family, summary: tr },
+      ar: { title: family, summary: ar },
+    },
   };
 }
 
@@ -29,6 +37,11 @@ export const additionalFonts: readonly BundledFont[] = [
       'Una sans serif para interfaces, con minúsculas altas y una amplia gama de pesos.',
       'Uma sem serifa para interfaces, com minúsculas altas e uma ampla gama de pesos.',
       'Eine serifenlose UI-Schrift mit hoher x-Höhe und vielen Strichstärken.',
+      'Un sans serif pulito per interfacce con minuscole alte e un’ampia gamma di pesi.',
+      'Ett rent gränssnittstypsnitt med höga gemener och brett viktomfång.',
+      'Czytelny krój bezszeryfowy do interfejsów z wysokimi małymi literami i szeroką skalą grubości.',
+      'Yüksek küçük harfleri ve geniş ağırlık aralığıyla temiz bir arayüz sans serif yazı tipi.',
+      'خط واجهات نظيف بحروف صغيرة مرتفعة ونطاق واسع من الأوزان.',
     ], { min: 100, max: 900 }, ['Latn', 'Grek', 'Cyrl']),
   font(2, 'lora', 'Lora', 'serif', 'Cyreal',
     ['lora', 'Lora-Variable.ttf', '822a6621ccbe8d97d20ac88c1c41f5615c9c2c202eaa75f272cd452aac6475a7'], [
@@ -37,6 +50,11 @@ export const additionalFonts: readonly BundledFont[] = [
       'Una serif caligráfica de curvas suaves para textos largos.',
       'Uma fonte com serifa caligráfica e curvas suaves para textos longos.',
       'Eine kalligrafische Serifenschrift mit weichen Kurven für längere Texte.',
+      'Un serif calligrafico dalle curve morbide ideale per testi lunghi.',
+      'Ett kalligrafiskt serif-typsnitt med mjuka kurvor för längre texter.',
+      'Kaligraficzny krój szeryfowy o miękkich łukach do dłuższych tekstów.',
+      'Uzun metinler için yumuşak kıvrımlara sahip kaligrafik bir serif yazı tipi.',
+      'خط كلاسيكي بزوائد ومنحنيات ناعمة مناسب للنصوص الطويلة.',
     ], { min: 400, max: 700 }, ['Latn', 'Cyrl']),
   font(3, 'jetbrains-mono', 'JetBrains Mono', 'mono', 'JetBrains, Philipp Nurullin, Konstantin Bulenkov',
     ['jetbrainsmono', 'JetBrainsMono-Variable.ttf', '48715a42ec242c21e9f02692891e147d022299a52e48d5e413e1a942193ffeda'], [
@@ -45,6 +63,11 @@ export const additionalFonts: readonly BundledFont[] = [
       'Una fuente para código con caracteres diferenciados y espaciado uniforme.',
       'Uma fonte para código com caracteres distintos e espaçamento uniforme.',
       'Eine Programmierschrift mit gut unterscheidbaren Zeichen und einheitlicher Breite.',
+      'Un carattere per il codice con simboli ben distinti e spaziatura regolare.',
+      'Ett kodtypsnitt med tydligt åtskilda tecken och jämn bredd.',
+      'Krój programistyczny z wyraźnie odróżnialnymi znakami i równym odstępem.',
+      'Ayırt edilebilir karakterlere ve dengeli aralıklara sahip bir kodlama yazı tipi.',
+      'خط برمجة بحروف واضحة التمييز وتباعد متساوٍ.',
     ], { min: 100, max: 800 }, ['Latn', 'Grek', 'Cyrl']),
   font(4, 'fraunces', 'Fraunces', 'display', 'Undercase Type, Phaedra Charles, Flavia Zimbardi',
     ['fraunces', 'Fraunces-Variable.ttf', '177ff6c0f14e5550a3c624247cd1189611d4eb65d000b14944c63d967958abbb'], [
@@ -53,6 +76,11 @@ export const additionalFonts: readonly BundledFont[] = [
       'Una serif de exhibición suave y expresiva para titulares destacados.',
       'Uma fonte de destaque com serifas suaves e expressivas para títulos.',
       'Eine weiche, ausdrucksstarke Serifenschrift für große Überschriften.',
+      'Un serif display morbido ed espressivo per titoli di grande impatto.',
+      'Ett mjukt och uttrycksfullt rubriktypsnitt med serifer för stora rubriker.',
+      'Miękki, wyrazisty krój szeryfowy do dużych nagłówków.',
+      'Öne çıkan başlıklar için yumuşak ve etkileyici bir vitrin serif yazı tipi.',
+      'خط عناوين ناعم ومعبّر بزوائد بارزة للعناوين الرئيسية.',
     ], { min: 100, max: 900 }),
   font(5, 'atkinson-hyperlegible', 'Atkinson Hyperlegible', 'sans',
     'Braille Institute, Applied Design Works, Elliott Scott, Megan Eiswerth, Linus Boman, Theodore Petrosky',
@@ -62,6 +90,11 @@ export const additionalFonts: readonly BundledFont[] = [
       'Las formas abiertas y las letras diferenciadas facilitan distinguir caracteres parecidos.',
       'Formas abertas e letras distintas facilitam distinguir caracteres parecidos.',
       'Offene Formen und markante Buchstaben helfen, ähnliche Zeichen zu unterscheiden.',
+      'Forme aperte e lettere ben differenziate aiutano a distinguere i caratteri simili.',
+      'Öppna former och tydliga bokstäver gör liknande tecken lättare att skilja åt.',
+      'Otwarte kształty i wyraźne detale ułatwiają rozróżnianie podobnych znaków.',
+      'Açık biçimleri ve belirgin harfleri benzer karakterleri ayırt etmeyi kolaylaştırır.',
+      'أشكال مفتوحة وحروف مميزة تجعل التمييز بين الأحرف المتشابهة أسهل.',
     ]),
   font(6, 'bitter', 'Bitter', 'serif', 'Sol Matas',
     ['bitter', 'Bitter-Variable.ttf', 'ef2b9a711fb02f1e5823b34da1b7450e0fc76793b7d733a8b41006e24916d4a7'], [
@@ -70,6 +103,11 @@ export const additionalFonts: readonly BundledFont[] = [
       'Una serif de remates gruesos y textura uniforme para leer en pantalla.',
       'Uma fonte de serifas grossas e textura regular para leitura em ecrã.',
       'Eine robuste Schrift mit kräftigen Serifen für Bildschirmtexte.',
+      'Uno slab serif robusto dalla trama uniforme per la lettura su schermo.',
+      'Ett stadigt slab-serif-typsnitt med jämn rytm för läsning på skärm.',
+      'Solidny krój egipcjankowy o równomiernym rytmie do czytania na ekranie.',
+      'Ekranda rahat okuma için dengeli dokuya sahip sağlam bir slab serif.',
+      'خط متين بزوائد عريضة ونسيج متوازن للقراءة المريحة على الشاشات.',
     ], { min: 100, max: 900 }, ['Latn', 'Cyrl']),
   font(7, 'ibm-plex-mono', 'IBM Plex Mono', 'mono', 'Mike Abbink and Bold Monday',
     ['ibmplexmono', 'IBMPlexMono-Regular.ttf', '6a3412f058c7d8dfd9170c41e85ade48e5156ecb89356110ca57a0a27734af46'], [
@@ -78,6 +116,11 @@ export const additionalFonts: readonly BundledFont[] = [
       'Una fuente monoespaciada para código, de aspecto nítido y técnico.',
       'Uma fonte monoespaçada para código, de traço nítido e técnico.',
       'Eine präzise, technische Festbreitenschrift für Code.',
+      'Un carattere monospazio per il codice dal tratto nitido e tecnico.',
+      'Ett fastbreddstypsnitt för kod med skarp och teknisk karaktär.',
+      'Krój o stałej szerokości do kodu o czystym, technicznym charakterze.',
+      'Keskin ve teknik bir karaktere sahip eş aralıklı bir kod yazı tipi.',
+      'خط برمجة أحادي العرض بطابع تقني حاد وواضح.',
     ], undefined, ['Latn', 'Cyrl']),
   font(8, 'dm-serif-display', 'DM Serif Display', 'display', 'Colophon Foundry',
     ['dmserifdisplay', 'DMSerifDisplay-Regular.ttf', '8cc3643535edf039aa5d95440a8542735e9197e4f4b8d9303e980fefbf5ab616'], [
@@ -86,6 +129,11 @@ export const additionalFonts: readonly BundledFont[] = [
       'Una serif de alto contraste para titulares cortos de gran tamaño.',
       'Uma fonte com serifas de alto contraste para títulos curtos e grandes.',
       'Eine kontrastreiche Serifenschrift für kurze, groß gesetzte Titel.',
+      'Un serif ad alto contrasto ideale per titoli brevi in grande formato.',
+      'Ett högkontrast-serif-typsnitt för korta, generöst satta rubriker.',
+      'Krój szeryfowy o wysokim kontraście do krótkich, dużych tytułów.',
+      'Kısa ve büyük boyutlu başlıklar için yüksek kontrastlı bir serif yazı tipi.',
+      'خط عالي التباين بزوائد مصمّم للعناوين القصيرة ذات الأحجام الكبيرة.',
     ]),
   font(9, 'dm-sans', 'DM Sans', 'sans', 'Colophon Foundry',
     ['dmsans', 'DMSans-Variable.ttf', '8cd08d97e89c24d0aa92edd2f0f4c8ee6195eee9b7c9f154865a58b02f0c1c0d'], [
@@ -94,6 +142,11 @@ export const additionalFonts: readonly BundledFont[] = [
       'Una sans serif geométrica de formas redondas y muchos pesos.',
       'Uma sem serifa geométrica de formas redondas e muitos pesos.',
       'Eine geometrische Sans mit runden Formen und vielen Strichstärken.',
+      'Un sans serif geometrico dalle forme rotonde con pesi adatti all’intero layout.',
+      'Ett geometriskt sans-serif-typsnitt med runda former och vikter för hela layouten.',
+      'Geometryczny krój bezszeryfowy o zaokrąglonych kształtach i pełnym zestawie grubości.',
+      'Yuvarlak formları ve tüm düzeni kapsayan ağırlıklarıyla geometrik bir sans serif.',
+      'خط هندسي خالٍ من الزوائد بأشكال مستديرة وأوزان متعددة تناسب كامل التصميم.',
     ], { min: 100, max: 1000 }),
   font(10, 'libre-baskerville', 'Libre Baskerville', 'serif', 'Impallari Type',
     ['librebaskerville', 'LibreBaskerville-Variable.ttf', '05a95421961341c5b2556285e8415df9db27dab4f4abe22b446b3c6a8b916c5d'], [
@@ -102,6 +155,11 @@ export const additionalFonts: readonly BundledFont[] = [
       'Una serif clásica para texto con formas abiertas y espaciado cómodo.',
       'Uma fonte clássica com serifas, formas abertas e espaçamento confortável.',
       'Eine klassische Textserife mit offenen Formen und angenehmen Abständen.',
+      'Un serif classico per il testo con forme aperte e spaziatura equilibrata.',
+      'Ett klassiskt textserif-typsnitt med öppna former och behagligt avstånd.',
+      'Klasyczny krój szeryfowy do tekstu z otwartymi kształtami i wygodnymi odstępami.',
+      'Açık biçimleri ve rahat aralığıyla klasik bir metin serif yazı tipi.',
+      'خط نصي كلاسيكي بزوائد وأشكال مفتوحة وتباعد مريح للقراءة.',
     ], { min: 400, max: 700 }),
   font(11, 'space-mono', 'Space Mono', 'mono', 'Colophon Foundry',
     ['spacemono', 'SpaceMono-Regular.ttf', '95837e182baeeada83368f7748db28357f0a1b75c6b84ff7065b5edf933c8e18'], [
@@ -110,6 +168,11 @@ export const additionalFonts: readonly BundledFont[] = [
       'Una fuente monoespaciada retro para etiquetas, cifras y muestras breves.',
       'Uma monoespaçada retro para rótulos, números e amostras curtas.',
       'Eine Retro-Festbreitenschrift für Beschriftungen, Zahlen und kurze Texte.',
+      'Un monospazio dal gusto retrò per etichette, numeri e brevi campioni.',
+      'Ett retroinspirerat fastbreddstypsnitt för etiketter, siffror och korta texter.',
+      'Krój monospace w stylu retro do etykiet, liczb i krótkich próbek.',
+      'Etiketler, sayılar ve kısa örnekler için retro bir eş aralıklı yazı tipi.',
+      'خط أحادي العرض بطابع كلاسيكي مناسب للتسميات والأرقام والعينات القصيرة.',
     ]),
   font(12, 'manrope', 'Manrope', 'sans', 'Mikhail Sharanda',
     ['manrope', 'Manrope-Variable.ttf', '3ae11c49db0455a3cc33e37d380f20fdb8c7f8b41dc07625c177e3d87a9d6ae6'], [
@@ -118,6 +181,11 @@ export const additionalFonts: readonly BundledFont[] = [
       'Una sans serif moderna de formas redondas y aspecto compacto.',
       'Uma sem serifa moderna de formas redondas e desenho compacto.',
       'Eine moderne Sans mit runden Formen und kompaktem Eindruck.',
+      'Un sans serif moderno dalle forme arrotondate e dal profilo compatto.',
+      'Ett modernt sans-serif-typsnitt med runda former och kompakt känsla.',
+      'Nowoczesny krój bezszeryfowy o miękkich kształtach i zwartych proporcjach.',
+      'Yuvarlak hatlara ve derli toplu bir görünüme sahip modern bir sans serif.',
+      'خط عصري خالٍ من الزوائد بأشكال دائرية ومظهر متماسك.',
     ], { min: 200, max: 800 }, ['Latn', 'Grek', 'Cyrl']),
   font(13, 'playfair-display', 'Playfair Display', 'serif', 'Claus Eggers Sørensen',
     ['playfairdisplay', 'PlayfairDisplay-Variable.ttf', 'c40f2293766a503bc70cce9e512ef844a4ccb7cbcde792fe2ea31d191917d8d6'], [
@@ -126,6 +194,11 @@ export const additionalFonts: readonly BundledFont[] = [
       'Una serif editorial con trazos finos y gruesos bien marcados.',
       'Uma fonte editorial com serifas e contraste marcado entre traços finos e grossos.',
       'Eine redaktionelle Serifenschrift mit feinen Haarlinien und kräftigen Strichen.',
+      'Un serif editoriale con tratti sottili raffinati e aste spesse ben marcate.',
+      'Ett redaktionellt serif-typsnitt med tunna hårstreck och markerade staplar.',
+      'Redakcyjny krój szeryfowy z delikatnymi cienkimi liniami i wyrazistymi grubymi kreskami.',
+      'İnce kılcal çizgiler ve belirgin kalın vuruşlara sahip editoryal bir serif.',
+      'خط تحريري بزوائد وخطوط دقيقة مع تباين واضح في السماكة.',
     ], { min: 400, max: 900 }, ['Latn', 'Cyrl']),
   font(14, 'work-sans', 'Work Sans', 'sans', 'Wei Huang',
     ['worksans', 'WorkSans-Variable.ttf', 'f50f61f2ba738e239442d40bf1069adb195c224b6a5a73a581fc2f3ed62a9f63'], [
@@ -134,6 +207,11 @@ export const additionalFonts: readonly BundledFont[] = [
       'Una sans serif versátil para texto, etiquetas y titulares de interfaz.',
       'Uma sem serifa versátil para texto, rótulos e títulos de interface.',
       'Eine vielseitige Sans für Texte, Beschriftungen und UI-Überschriften.',
+      'Un sans serif versatile per testi, etichette e titoli d’interfaccia.',
+      'Ett flexibelt sans-serif-typsnitt för brödtext, etiketter och gränssnittsrubriker.',
+      'Uniwersalny krój bezszeryfowy do tekstu, etykiet i nagłówków interfejsu.',
+      'Metinler, etiketler ve arayüz başlıkları için çok yönlü bir sans serif.',
+      'خط مرن خالٍ من الزوائد للنصوص والتسميات وعناوين الواجهات.',
     ], { min: 100, max: 900 }),
 ];
 

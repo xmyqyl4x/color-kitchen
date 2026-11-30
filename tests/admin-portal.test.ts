@@ -25,7 +25,7 @@ async function saveTranslation(page: Page, locale: Locale, title: string) {
   assert.match((await page.locator('#admin-message').textContent())!, /Saved/);
 }
 
-test('staff portal preserves conflicting edits and reviews, publishes and rolls back five-locale catalog revisions', async () => {
+test('staff portal preserves conflicting edits and reviews, publishes and rolls back ten-locale catalog revisions', async () => {
   await withMigratedDatabase(async (client, url) => {
     const { identity, pool, deps } = await adminFixture(client, url);
     const admin = adminCatalogHttp(deps), catalog = catalogHttp(deps), web = webHttp({ ...deps, adFrameUrl: 'https://ads.example.test/frame' });
@@ -85,6 +85,11 @@ test('staff portal preserves conflicting edits and reviews, publishes and rolls 
             await saveTranslation(editor, 'fr', 'Bleu du portail');
             await saveTranslation(editor, 'es', 'Azul del portal');
             await saveTranslation(editor, 'de', 'Portalblau');
+            await saveTranslation(editor, 'it', 'Blu del portale');
+            await saveTranslation(editor, 'sv', 'Portalblå');
+            await saveTranslation(editor, 'pl', 'Niebieski portalu');
+            await saveTranslation(editor, 'tr', 'Portal mavisi');
+            await saveTranslation(editor, 'ar', 'أزرق البوابة');
             await editor.locator('#admin-language').selectOption('fr');
             assert.equal(await form(editor, 'title').inputValue(), 'Bleu du portail');
             await editor.locator('#admin-language').selectOption('pt');

@@ -19,7 +19,7 @@ test('localized trust pages expose published versions and actual browser intake 
       await client.query("INSERT INTO ck.catalog_revision (item_id,rev,payload,origin,license_id,attribution,effective_at) VALUES ($1,1,'{}','original','fixture','Fixture','2026-01-01')", [id]);
       for (const locale of locales) await client.query('INSERT INTO ck.catalog_text VALUES ($1,1,$2,$3,$4,$5)',
         [id, locale, slug + ' ' + locale, 'Summary ' + locale, 'Verified fixture body ' + locale]);
-      await publishLocalizedRevision(client, { itemId: id, revision: 1, itemVersion: 1, editVersion: 6 });
+      await publishLocalizedRevision(client, { itemId: id, revision: 1, itemVersion: 1, editVersion: 1 + locales.length });
     }
     const active = { id: 'qa', encryptKey: randomBytes(32), hmacKey: randomBytes(32) };
     const contact = { keys: { active, resolve: () => active }, retentionMs: 172_800_000 };

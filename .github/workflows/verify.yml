@@ -76,13 +76,14 @@ jobs:
           import assert from 'node:assert/strict';
           const listener = 'http://127.0.0.1:' + process.env.PORT;
           const publicOrigin = process.env.COLOR_KITCHEN_ORIGIN;
-          for (const locale of ['en', 'fr', 'es', 'pt', 'de']) {
+          for (const locale of ['en', 'fr', 'es', 'pt', 'de', 'it', 'sv', 'pl', 'tr', 'ar']) {
             const home = await fetch(listener + '/' + locale);
             assert.equal(home.status, 200);
             assert.equal(home.headers.get('content-language'), locale);
             assert.match(home.headers.get('set-cookie'), /; Secure/);
             const html = await home.text();
-            assert.match(html, new RegExp('<html lang="' + locale + '"'));
+            const expectedDir = locale === 'ar' ? 'rtl' : 'ltr';
+            assert.match(html, new RegExp('<html lang="' + locale + '" dir="' + expectedDir + '"'));
             assert(html.includes('<link rel="canonical" href="' + publicOrigin + '/' + locale + '">'));
             const detail = await fetch(listener + '/api/v1/catalog/palette/forest-study?locale=' + locale);
             assert.equal(detail.status, 200);
@@ -95,6 +96,7 @@ jobs:
           assert.equal(sitemap.status, 200);
           const xml = await sitemap.text();
           assert(xml.includes('<loc>' + publicOrigin + '/fr/palettes/forest-study</loc>'));
+          assert(xml.includes('<loc>' + publicOrigin + '/ar/palettes/forest-study</loc>'));
           assert(!xml.includes(listener));
           for (const asset of ['/assets/kitchen.css', '/assets/source-sans.woff2', '/assets/social-card.png', '/vendor/pdf-lib.js', '/src/web/studio-client.js']) {
             assert.equal((await fetch(listener + asset, { method: 'HEAD' })).status, 200, asset);
