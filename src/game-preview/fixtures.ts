@@ -1,8 +1,14 @@
 import type { Locale } from '../model/locales.js';
 import type { GameReadProvider, GameScope } from './adapters.js';
 
-const sampleWords: Record<Locale, string> = { en: 'Forest', fr: 'Forêt', es: 'Bosque', pt: 'Floresta', de: 'Wald' };
-const playerLabels: Record<Locale, string> = { en: 'Player A', fr: 'Joueur A', es: 'Jugador A', pt: 'Jogador A', de: 'Spieler A' };
+const sampleWords: Record<Locale, string> = {
+  en: 'Forest', fr: 'Forêt', es: 'Bosque', pt: 'Floresta', de: 'Wald',
+  it: 'Foresta', sv: 'Skog', pl: 'Las', tr: 'Orman', ar: 'غابة',
+};
+const playerLabels: Record<Locale, string> = {
+  en: 'Player A', fr: 'Joueur A', es: 'Jugador A', pt: 'Jogador A', de: 'Spieler A',
+  it: 'Giocatore A', sv: 'Spelare A', pl: 'Gracz A', tr: 'Oyuncu A', ar: 'اللاعب A',
+};
 
 export function gameFixtureProvider(scope: GameScope, subjectId: string, observedAt: Date): GameReadProvider {
   return {

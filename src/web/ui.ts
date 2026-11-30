@@ -1,6 +1,9 @@
 import { isLocale, locales, type Locale } from '../model/locales.js';
 
-export type Translation = readonly [string, string, string, string, string];
+export type Translation = readonly [
+  string, string, string, string, string,
+  string, string, string, string, string,
+];
 export const clientLocale = (): Locale => {
   const language = document.documentElement.lang;
   return isLocale(language) ? language : 'en';

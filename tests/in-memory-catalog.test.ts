@@ -171,21 +171,67 @@ test('Google Tag (GTM-NC6J92RS) renders immediately after <head> once per page w
     assert.match(csp, /script-src[^;]*https:\/\/www\.googletagmanager\.com/);
     assert.match(csp, /connect-src[^;]*https:\/\/\*\.google-analytics\.com/);
     assert.doesNotMatch(csp, /unsafe-inline/i);
+    assert.equal(res.headers.get('strict-transport-security'), 'max-age=31536000; includeSubDomains');
   }
 
   const untaggedWeb = webHttp(deps);
-  const untaggedHtml = await (await untaggedWeb(new Request('http://localhost:3000/en'))).text();
+  const untaggedRes = await untaggedWeb(new Request('http://localhost:3000/en'));
+  assert.equal(untaggedRes.headers.get('strict-transport-security'), null);
+  const untaggedHtml = await untaggedRes.text();
   assert.doesNotMatch(untaggedHtml, /googletagmanager\.com/);
 
   const { seoKeywords } = await import('../src/web/seo-text.js');
-  const { locales } = await import('../src/model/locales.js');
+  const { locales, localeDirection } = await import('../src/model/locales.js');
   const distinctKeywordSets = new Set<string>();
+  const expectedOgLocales: Record<string, string> = {
+    en: 'en_US', fr: 'fr_FR', es: 'es_ES', pt: 'pt_PT', de: 'de_DE',
+    it: 'it_IT', sv: 'sv_SE', pl: 'pl_PL', tr: 'tr_TR', ar: 'ar_AR',
+  };
   for (const locale of locales) {
     const keywords = seoKeywords(locale);
     distinctKeywordSets.add(keywords);
-    const pageHtml = await (await untaggedWeb(new Request('http://localhost:3000/' + locale))).text();
+    const res = await untaggedWeb(new Request('http://localhost:3000/' + locale));
+    assert.equal(res.status, 200, `Expected 200 for /${locale}`);
+    assert.equal(res.headers.get('content-language'), locale);
+    const pageHtml = await res.text();
+    const expectedDir = localeDirection(locale);
+    assert.ok(pageHtml.includes(`<html lang="${locale}" dir="${expectedDir}">`), `Expected html lang and dir for ${locale}`);
     const expectedKeywordsTag = '<meta name="keywords" itemprop="keywords" content="' + keywords + '">';
     assert.ok(pageHtml.includes(expectedKeywordsTag), `Expected localized SEO keywords meta tag for ${locale}`);
+    assert.ok(pageHtml.includes(`<meta property="og:locale" content="${expectedOgLocales[locale]}">`), `Expected og:locale for ${locale}`);
+    const hreflangCount = pageHtml.match(/<link rel="alternate" hreflang="[^"]+"/g)?.length ?? 0;
+    assert.equal(hreflangCount, locales.length + 1, `Expected ${locales.length + 1} hreflang alternates on /${locale}`);
   }
   assert.equal(distinctKeywordSets.size, locales.length, 'Expected distinct localized keyword sets per locale');
+
+  for (const [header, expected] of [
+    ['it-IT,it;q=0.9', '/it'],
+    ['sv-SE,sv;q=0.9', '/sv'],
+    ['pl-PL,pl;q=0.9', '/pl'],
+    ['tr-TR,tr;q=0.9', '/tr'],
+    ['ar-SA,ar;q=0.9', '/ar'],
+  ] as const) {
+    const negotiated = await untaggedWeb(new Request('http://localhost:3000/', { headers: { 'Accept-Language': header } }));
+    assert.equal(negotiated.status, 302);
+    assert.equal(negotiated.headers.get('location'), expected);
+  }
+  for (const saved of ['it', 'sv', 'pl', 'tr', 'ar'] as const) {
+    const fromCookie = await untaggedWeb(new Request('http://localhost:3000/', {
+      headers: { Cookie: `ck_locale=${saved}`, 'Accept-Language': 'en-US,en;q=0.9' },
+    }));
+    assert.equal(fromCookie.status, 302);
+    assert.equal(fromCookie.headers.get('location'), '/' + saved);
+  }
+
+  for (const locale of ['it', 'sv', 'pl', 'tr', 'ar'] as const) {
+    const detail = await publicCatalogDetail(client, 'palette', 'forest-study', locale);
+    assert.ok(detail, `Expected published forest-study detail for ${locale}`);
+    assert.notEqual(detail.entry.title, 'Forest Study', `Expected localized forest-study title for ${locale}`);
+  }
+
+  const sitemapXml = await (await untaggedWeb(new Request('https://www.color-kitchen.com/sitemap.xml'))).text();
+  for (const locale of locales) {
+    assert.ok(sitemapXml.includes(`<loc>https://www.color-kitchen.com/${locale}/palettes/forest-study</loc>`), `Expected sitemap entry for ${locale}`);
+  }
 });
+

@@ -16,13 +16,14 @@ test('project migration preserves public HTTP and prevents cross-organization me
     const client = new pg.Client({ connectionString: url });
     await client.connect();
     try {
+      const legacyLocales = ['en', 'fr', 'es', 'pt', 'de'] as const;
       const migrations = await readMigrations(fileURLToPath(migrationFolder));
       await migrate(client, migrations.filter(migration => migration.version <= '0004'));
-      await seedCatalog(client, sampleCatalog);
+      await seedCatalog(client, sampleCatalog, legacyLocales);
       await withHttp(catalogHttp({ withClient: work => work(client) }), async origin => {
-        async function published() {
+        async function published(activeLocales: readonly string[] = legacyLocales) {
           const content = [];
-          for (const locale of locales) {
+          for (const locale of activeLocales) {
             const response = await fetch(origin + '/api/v1/catalog/palette/forest-study?locale=' + locale);
             assert.equal(response.status, 200);
             content.push(await response.json());

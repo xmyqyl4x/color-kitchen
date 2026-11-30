@@ -15,7 +15,10 @@ All notable changes to Color Kitchen are documented in this file.
 - **`tests/cloudsql-account.test.ts`**: Added unit tests verifying Cloud SQL environment variable detection and Firebase-authenticated `/api/v1/account/*` authorization and payload validation.
 - **`package.json` scripts**: Added `"dev": "npm run build && node dist/src/http/cli.js"` and `"lint": "tsc --noEmit"`.
 - **`src/web/shell.ts`, `src/web/http.ts`, `src/web/admin.ts`, `src/http/cli.ts`**: Added Google Tag (`GTM-NC6J92RS`) injection immediately after `<head>` on every rendered HTML page (once per page) with SHA-256 CSP inline-script hashing and Google Tag Manager/Analytics CSP allowlists, configurable via optional `COLOR_KITCHEN_GTM_ID` (defaults to `GTM-NC6J92RS`, `off` to disable).
-- **`src/web/seo-text.ts`, `src/web/shell.ts`**: Added localized global SEO `<meta name="keywords" itemprop="keywords" content="...">` metadata for all five supported locales (`en`, `fr`, `es`, `pt`, `de`) to every rendered HTML page `<head>`.
+- **`src/web/seo-text.ts`, `src/web/shell.ts`**: Added localized global SEO `<meta name="keywords" itemprop="keywords" content="...">` metadata across all supported locales (`en`, `fr`, `es`, `pt`, `de`, `it`, `sv`, `pl`, `tr`, `ar`) and `Strict-Transport-Security: max-age=31536000; includeSubDomains` on HTTPS responses.
+- **Multilingual Expansion (`it`, `sv`, `pl`, `tr`, `ar`) & Arabic RTL**: Expanded `locales` from 5 to 10 across UI strings, ICU plural bundles, local/hosted Color Guide, all 233 seeded catalog items (palettes, gradients, named colors, fonts, moods), SEO metadata (`hreflang`, `og:locale`, JSON-LD `inLanguage`, `/sitemap.xml`), `Accept-Language` and `ck_locale` cookie negotiation, and RTL layout (`dir="rtl"`, CSS logical properties, LTR isolation for HEX/code values).
+- **`db/migrations/0011_expand_locales.sql` & `src/catalog/seed.ts`**: Added forward PostgreSQL migration expanding `ck.locale` and publication triggers to 10 locales, plus idempotent locale-expansion revision upgrades (`rev + 1`) in `seedCatalog` for existing 5-locale databases.
+- **`tests/multilingual-seo-e2e.test.ts`**: Added comprehensive 10-locale SEO, redirect/noindex hygiene, locale negotiation, Arabic RTL, and Chromium browser E2E tests.
 
 ### Changed
 - **`src/http/cli.ts`**:

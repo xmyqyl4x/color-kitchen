@@ -4,7 +4,7 @@ import { publicCatalogDetail } from '../catalog/public.js';
 import { slugPattern } from '../catalog/repository.js';
 import type { CatalogHttpDependencies } from '../http/public-catalog.js';
 import { resolveLocale } from '../i18n/resolve.js';
-import { isLocale } from '../model/locales.js';
+import { isLocale, locales } from '../model/locales.js';
 import { approvedAdFrame, approvedGoogleTagId, homeScreen, html, pathFor, renderShell } from './shell.js';
 import { screenRoutes, screenTitle, webText, type Screen } from './strings.js';
 import { paletteStudio } from './studio.js';
@@ -49,8 +49,10 @@ async function webFile(request: Request, path: string) {
   } catch { return new Response(null, { status: 404 }); }
 }
 
+const savedLocalePattern = new RegExp('(?:^|;\\s*)ck_locale=(' + locales.join('|') + ')(?:;|$)');
+
 function navigationLocale(request: Request) {
-  const saved = /(?:^|;\s*)ck_locale=(en|fr|es|pt|de)(?:;|$)/.exec(request.headers.get('cookie') ?? '')?.[1];
+  const saved = savedLocalePattern.exec(request.headers.get('cookie') ?? '')?.[1];
   return resolveLocale({ saved, browser: request.headers.get('accept-language') ?? undefined }).locale;
 }
 

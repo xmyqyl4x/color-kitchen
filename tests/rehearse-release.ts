@@ -51,11 +51,12 @@ async function use<T>(url: string, work: (client: pg.Client) => Promise<T>) {
   await client.connect();
   try { return await work(client); } finally { await client.end(); }
 }
-async function content(client: pg.Client) {
+const legacyLocales = ['en', 'fr', 'es', 'pt', 'de'] as const;
+async function content(client: pg.Client, activeLocales: readonly (typeof locales)[number][], expectedRevision = 1) {
   const catalog = [];
-  for (const locale of locales) {
+  for (const locale of activeLocales) {
     const release = await publicCatalogDetail(client, 'palette', 'forest-study', locale);
-    assert(release && release.entry.revision === 1);
+    assert(release && release.entry.revision === expectedRevision);
     catalog.push({ locale, title: release.entry.title, revision: release.entry.revision });
   }
   return catalog;
@@ -63,18 +64,24 @@ async function content(client: pg.Client) {
 const report = await withTestDatabase(async source => {
   const started = performance.now();
   const baseline = migrations.slice(0, -1);
+  const baselineLocales = baseline.some(row => row.version === '0011') ? locales : legacyLocales;
   const earlier = await use(source, async client => {
     await migrate(client, baseline);
-    await seedCatalog(client, sampleCatalog);
+    await seedCatalog(client, sampleCatalog, baselineLocales);
     const version = (await client.query<{ server_version: string }>('SHOW server_version')).rows[0]!.server_version;
-    return { version, catalog: await content(client) };
+    return { version, catalog: await content(client, baselineLocales) };
   });
   const backup = postgresCommand('pg_dump', source, ['--format=custom', '--no-owner', '--no-privileges']);
   assert.equal(backup.subarray(0, 5).toString('ascii'), 'PGDMP');
   await use(source, async client => {
     assert.deepEqual(await migrate(client, migrations), { head: head.version, applied: [head.version] });
     assert.deepEqual(await migrate(client, migrations), { head: head.version, applied: [] });
-    assert.deepEqual(await content(client), earlier.catalog);
+    assert.deepEqual(await content(client, baselineLocales), earlier.catalog);
+    if (baselineLocales.length < locales.length) {
+      assert.deepEqual(await seedCatalog(client, sampleCatalog), { inserted: sampleCatalog.length, unchanged: 0 });
+      assert.deepEqual(await seedCatalog(client, sampleCatalog), { inserted: 0, unchanged: sampleCatalog.length });
+      assert.equal((await content(client, locales, 2)).length, locales.length);
+    }
   });
   const restoreStart = performance.now();
   await withTestDatabase(async restored => {
@@ -82,7 +89,7 @@ const report = await withTestDatabase(async source => {
     postgresCommand('pg_restore', restored, ['--exit-on-error', '--single-transaction', '--no-owner', '--no-privileges'], backup);
     await use(restored, async client => {
       assert.deepEqual(await migrate(client, baseline), { head: baseline.at(-1)?.version, applied: [] });
-      assert.deepEqual(await content(client), earlier.catalog);
+      assert.deepEqual(await content(client, baselineLocales), earlier.catalog);
       await withHttp(catalogHttp({ withClient: work => work(client) }), async origin => {
         for (const item of earlier.catalog) {
           const response = await fetch(origin + '/api/v1/catalog/palette/forest-study?locale=' + item.locale);
@@ -92,7 +99,7 @@ const report = await withTestDatabase(async source => {
         }
       });
       assert.deepEqual(await migrate(client, migrations), { head: head.version, applied: [head.version] });
-      assert.deepEqual(await content(client), earlier.catalog);
+      assert.deepEqual(await content(client, baselineLocales), earlier.catalog);
     });
   });
   return { version: 1, target: 'disposable-postgresql', candidate: { commit, tree, worktreeClean, node: process.version },

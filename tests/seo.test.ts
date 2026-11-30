@@ -9,7 +9,7 @@ import { withBrowserPage } from './browser.js';
 import { withHttp } from './http.js';
 import { withMigratedDatabase } from './postgres.js';
 
-test('search metadata and sitemap cover the five locales and published catalog', async () => {
+test('search metadata and sitemap cover all ten locales and published catalog', async () => {
   await withMigratedDatabase(async client => {
     await seedCatalog(client, baseCatalog);
     const web = webHttp({ withClient: work => work(client) });

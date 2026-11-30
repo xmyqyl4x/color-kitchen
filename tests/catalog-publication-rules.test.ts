@@ -30,7 +30,7 @@ test('staff publication roles and reviewed versions determine eligible transitio
   assert.equal(planCatalogPublication('publisher', { ...draft, sealedAt: now }, rollback, now).status, 'allowed');
 });
 
-test('publication requires all five translations, effective policy dates and appropriate provenance', () => {
+test('publication requires all ten translations, effective policy dates and appropriate provenance', () => {
   const invalid = (value: ReviewedCatalogDraft) => planCatalogPublication('publisher', value, review, now);
   assert.deepEqual(invalid({ ...draft, translations: draft.translations.filter(entry => entry.locale !== 'de') }),
     { status: 'invalid', issue: 'translations', locales: ['de'] });

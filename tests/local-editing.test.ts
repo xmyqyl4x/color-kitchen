@@ -72,5 +72,5 @@ test('the local editing contract preserves revisions, lock state, tool handoff a
     steps: ['#0000FF', '#FF0000'], staleGradient: 'editing.error.stale', saved: 'Café', contrast: true,
     planDiverged: true, roleFollowed: true, previewIsPure: true, undoRestored: true, lockSurvived: true, tailwind: true,
   });
-  assert.equal(new Set(locales.map(locale => formatMessage(locale, 'editing.error.locked'))).size, 5);
+  assert.equal(new Set(locales.map(locale => formatMessage(locale, 'editing.error.locked'))).size, locales.length);
 });

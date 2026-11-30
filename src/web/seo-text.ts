@@ -2,7 +2,10 @@ import { locales, type Locale } from '../model/locales.js';
 import type { Screen } from './strings.js';
 
 type Metadata = readonly [title: string, description: string];
-type LocalizedMetadata = readonly [Metadata, Metadata, Metadata, Metadata, Metadata];
+type LocalizedMetadata = readonly [
+  Metadata, Metadata, Metadata, Metadata, Metadata,
+  Metadata, Metadata, Metadata, Metadata, Metadata,
+];
 
 const pages = {
   '': [
@@ -11,6 +14,11 @@ const pages = {
     ['Generador de paletas y herramientas de diseño', 'Crea paletas, explora combinaciones de colores, extrae tonos de imágenes y comprueba el contraste con herramientas gratuitas.'],
     ['Gerador de paletas e ferramentas de design', 'Crie paletas, explore combinações, extraia cores de imagens e verifique o contraste com ferramentas gratuitas no navegador.'],
     ['Farbpaletten-Generator und Designwerkzeuge', 'Erstellen Sie Farbpaletten, entdecken Sie Farbkombinationen, extrahieren Sie Bildfarben und prüfen Sie Kontraste kostenlos im Browser.'],
+    ['Generatore di palette colori e strumenti di design', 'Crea palette di colori, esplora combinazioni cromatiche, estrai colori dalle immagini e verifica il contrasto con gli strumenti gratuiti di Color Kitchen.'],
+    ['Färgpalettgenerator och designverktyg', 'Skapa färgpaletter, utforska färgkombinationer, extrahera färger från bilder och kontrollera kontrast med Color Kitchens kostnadsfria webbverktyg.'],
+    ['Generator palet kolorów i narzędzia do projektowania', 'Twórz palety kolorów, odkrywaj zestawy barw, wydobywaj kolory ze zdjęć i sprawdzaj kontrast dzięki bezpłatnym narzędziom Color Kitchen w przeglądarce.'],
+    ['Renk Paleti Oluşturucu ve Tasarım Araçları', 'Color Kitchen’ın ücretsiz tarayıcı araçlarıyla renk paletleri oluşturun, renk kombinasyonlarını keşfedin, görsellerden renk çıkarın ve kontrastı kontrol edin.'],
+    ['مولد لوحات الألوان وأدوات التصميم', 'أنشئ لوحات ألوان، واستكشف تناسق الألوان، واستخرج الألوان من الصور، وافحص التباين باستخدام أدوات Color Kitchen المجانية في المتصفح.'],
   ],
   'palette-studio': [
     ['Color Palette Generator', 'Generate a color palette, lock your favorite swatches, assign design roles, and export your colors for your next project.'],
@@ -18,6 +26,11 @@ const pages = {
     ['Generador de paletas de colores', 'Genera una paleta, bloquea tus colores favoritos, asigna roles de diseño y exporta los colores de tu proyecto.'],
     ['Gerador de paletas de cores', 'Gere uma paleta, fixe as suas cores preferidas, atribua funções de design e exporte as cores do seu projeto.'],
     ['Farbpaletten-Generator', 'Erzeugen Sie eine Farbpalette, fixieren Sie Lieblingsfarben, weisen Sie Farbrollen zu und exportieren Sie die Palette.'],
+    ['Generatore di palette di colori', 'Genera una palette di colori, blocca i campioni preferiti, assegna ruoli di design ed esporta i colori per il tuo prossimo progetto.'],
+    ['Färgpalettgenerator', 'Generera en färgpalett, lås dina favoritfärger, tilldela designroller och exportera dina färger till nästa projekt.'],
+    ['Generator palet kolorów', 'Wygeneruj paletę kolorów, zablokuj ulubione próbki, przypisz role projektowe i wyeksportuj barwy do kolejnego projektu.'],
+    ['Renk Paleti Oluşturucu', 'Bir renk paleti oluşturun, sevdiğiniz örnekleri kilitleyin, tasarım rolleri atayın ve renklerinizi projeniz için dışa aktarın.'],
+    ['مولد لوحات الألوان', 'أنشئ لوحة ألوان، وثبّت عيناتك المفضلة، وعيّن أدوار التصميم، وصدّر ألوانك لمشروعك القادم.'],
   ],
   palettes: [
     ['Color Palettes and Color Combinations', 'Browse curated color palettes by mood, hue, and color count. Open a palette to copy its color codes or edit it in Palette Studio.'],
@@ -25,6 +38,11 @@ const pages = {
     ['Paletas y combinaciones de colores', 'Explora paletas por ambiente, tono o número de colores. Abre una paleta para copiar sus códigos o editarla.'],
     ['Paletas e combinações de cores', 'Explore paletas por ambiente, tom ou número de cores. Abra uma paleta para copiar os códigos ou editá-la no estúdio.'],
     ['Farbpaletten und Farbkombinationen', 'Entdecken Sie Farbpaletten nach Stimmung, Farbton oder Anzahl der Farben. Öffnen Sie eine Palette zum Kopieren oder Bearbeiten.'],
+    ['Palette e combinazioni di colori', 'Sfoglia palette curate per stile, tonalità e numero di colori. Apri una palette per copiare i codici colore o modificarla nello studio.'],
+    ['Färgpaletter och färgkombinationer', 'Bläddra bland utvalda färgpaletter efter stämning, nyans och antal färger. Öppna en palett för att kopiera färgkoder eller redigera den i studion.'],
+    ['Palety i zestawienia kolorów', 'Przeglądaj wybrane palety według nastroju, odcienia i liczby kolorów. Otwórz paletę, aby skopiować kody lub edytować ją w studiu.'],
+    ['Renk Paletleri ve Renk Kombinasyonları', 'Seçkin renk paletlerine ruh hâli, ton ve renk sayısına göre göz atın. Renk kodlarını kopyalamak veya düzenlemek için bir palet açın.'],
+    ['لوحات وتناسق الألوان', 'تصفح لوحات الألوان المختارة حسب الطابع واللون وعدد الألوان. افتح أي لوحة لنسخ رموزها أو تعديلها في استوديو الألوان.'],
   ],
   colors: [
     ['Named Colors and HEX Codes', 'Browse named colors by family, find the HEX code and CSS keyword for each shade, or enter a HEX code to find a close match.'],
@@ -32,6 +50,11 @@ const pages = {
     ['Nombres de colores y códigos HEX', 'Explora colores por familia, consulta sus códigos HEX y nombres CSS o escribe un código HEX para encontrar un tono similar.'],
     ['Nomes de cores e códigos HEX', 'Explore cores por família, consulte os códigos HEX e nomes CSS ou introduza um código HEX para encontrar um tom semelhante.'],
     ['Farbnamen und HEX-Codes', 'Entdecken Sie benannte Farben nach Familie, finden Sie HEX-Codes und CSS-Namen oder suchen Sie per HEX-Code nach einem ähnlichen Farbton.'],
+    ['Nomi dei colori e codici HEX', 'Sfoglia i colori con nome per famiglia, trova il codice HEX e la parola chiave CSS di ogni tonalità o cerca un colore simile da un codice HEX.'],
+    ['Färgnamn och HEX-koder', 'Bläddra bland namngivna färger efter familj, hitta HEX-kod och CSS-nyckelord för varje nyans eller ange en HEX-kod för närmaste träff.'],
+    ['Nazwy kolorów i kody HEX', 'Przeglądaj nazwane kolory według rodzin, sprawdź kod HEX i nazwę CSS każdego odcienia lub wpisz kod HEX, aby znaleźć najbliższy kolor.'],
+    ['Renk İsimleri ve HEX Kodları', 'İsimlendirilmiş renklere aileye göre göz atın, her tonun HEX kodunu ve CSS anahtar kelimesini bulun veya en yakın eşleşme için bir HEX kodu girin.'],
+    ['أسماء الألوان ورموز HEX', 'تصفح الألوان المسماة حسب العائلة، واعثر على رمز HEX واسم CSS لكل درجة، أو أدخل رمز HEX لإيجاد أقرب لون مطابق.'],
   ],
   gradients: [
     ['CSS Gradient Gallery', 'Explore linear, radial, and conic gradients. View the color stops, copy the CSS, or open a gradient in the editor.'],
@@ -39,6 +62,11 @@ const pages = {
     ['Galería de degradados CSS', 'Explora degradados lineales, radiales y cónicos. Consulta sus paradas de color, copia el CSS o abre un degradado en el editor.'],
     ['Galeria de degradês CSS', 'Explore degradês lineares, radiais e cónicos. Consulte as paragens de cor, copie o CSS ou abra um degradê no editor.'],
     ['Galerie für CSS-Farbverläufe', 'Entdecken Sie lineare, radiale und konische Farbverläufe. Sehen Sie Farbstopps an, kopieren Sie CSS oder öffnen Sie einen Verlauf im Editor.'],
+    ['Galleria di sfumature CSS', 'Esplora sfumature lineari, radiali e coniche. Visualizza i punti colore, copia il CSS o apri una sfumatura nell’editor.'],
+    ['Galleri med CSS-gradienter', 'Utforska linjära, radiella och koniska gradienter. Visa färgstopp, kopiera CSS eller öppna en gradient i redigeraren.'],
+    ['Galeria gradientów CSS', 'Odkrywaj gradienty liniowe, radialne i stożkowe. Sprawdź punkty koloru, skopiuj CSS lub otwórz gradient w edytorze.'],
+    ['CSS Gradyan Galerisi', 'Doğrusal, radyal ve konik gradyanları keşfedin. Renk duraklarını inceleyin, CSS kodunu kopyalayın veya bir gradyanı düzenleyicide açın.'],
+    ['معرض تدرجات CSS', 'استكشف التدرجات الخطية والشعاعية والمخروطية. اعرض نقاط اللون، أو انسخ شيفرة CSS، أو افتح أي تدرج في المحرر.'],
   ],
   fonts: [
     ['Free Fonts and Typeface Previews', 'Preview downloadable open-license fonts with your own text. Filter by style, weight, or script and find the license for each family.'],
@@ -46,6 +74,11 @@ const pages = {
     ['Fuentes libres con vista previa', 'Prueba fuentes con licencia abierta y tu propio texto. Filtra por estilo, grosor o sistema de escritura y consulta cada licencia.'],
     ['Fontes livres com pré-visualização', 'Experimente fontes com licença aberta usando o seu texto. Filtre por estilo, peso ou sistema de escrita e consulte cada licença.'],
     ['Kostenlose Schriften mit Vorschau', 'Testen Sie frei lizenzierte Schriften mit eigenem Text. Filtern Sie nach Stil, Stärke oder Schriftsystem und lesen Sie die jeweilige Lizenz.'],
+    ['Font gratuiti e anteprima dei caratteri', 'Visualizza in anteprima font open-source scaricabili con il tuo testo. Filtra per stile, peso o sistema di scrittura e consulta la licenza.'],
+    ['Gratis typsnitt och förhandsvisning', 'Förhandsgranska nedladdningsbara typsnitt med öppen licens och egen text. Filtrera efter stil, vikt eller skriftsystem och läs licensen.'],
+    ['Darmowe fonty i podgląd krojów pisma', 'Testuj otwarte fonty do pobrania na własnym tekście. Filtruj według stylu, grubości lub alfabetu i sprawdź licencję każdej rodziny.'],
+    ['Ücretsiz Yazı Tipleri ve Önizleme', 'Açık lisanslı indirilebilir yazı tiplerini kendi metninizle önizleyin. Stil, kalınlık veya yazı sistemine göre filtreleyin ve lisansları inceleyin.'],
+    ['خطوط مجانية ومعاينة الخطوط', 'عاين الخطوط المجانية القابلة للتنزيل بنصك الخاص. صفِّ حسب النمط أو الوزن أو نظام الكتابة واطلع على ترخيص كل خط.'],
   ],
   contrast: [
     ['WCAG Color Contrast Checker', 'Check foreground and background colors against WCAG AA and AAA thresholds for normal and large text. Preview a suggested color adjustment.'],
@@ -53,6 +86,11 @@ const pages = {
     ['Comprobador de contraste WCAG', 'Comprueba el contraste de texto normal o grande según los niveles WCAG AA y AAA y previsualiza una corrección de color.'],
     ['Verificador de contraste WCAG', 'Verifique o contraste de texto normal ou grande pelos critérios WCAG AA e AAA e pré-visualize uma correção de cor.'],
     ['WCAG-Farbkontrast prüfen', 'Prüfen Sie Vorder- und Hintergrundfarben nach WCAG AA und AAA für normalen und großen Text und testen Sie einen Korrekturvorschlag.'],
+    ['Verifica contrasto colori WCAG', 'Controlla i colori di testo e sfondo rispetto alle soglie WCAG AA e AAA per testo normale e grande e visualizza una correzione suggerita.'],
+    ['WCAG-färgkontrastkontroll', 'Kontrollera förgrunds- och bakgrundsfärger mot WCAG AA och AAA för normal och stor text. Förhandsgranska ett föreslaget färgjusteringsförslag.'],
+    ['Tester kontrastu kolorów WCAG', 'Sprawdź kontrast tekstu i tła pod kątem poziomów WCAG AA i AAA dla tekstu zwykłego i dużego oraz podejrzyj proponowaną korektę.'],
+    ['WCAG Renk Kontrastı Kontrol Aracı', 'Normal ve büyük metinler için ön plan ve arka plan renklerini WCAG AA ve AAA eşiklerine göre kontrol edin ve önerilen düzeltmeyi önizleyin.'],
+    ['أداة فحص تباين الألوان WCAG', 'تحقق من تباين لون النص والخلفية وفق معايير WCAG AA وAAA للنصوص العادية والكبيرة، وعاين التعديل اللوني المقترح.'],
   ],
   'color-inspector': [
     ['Color Code Inspector and Converter', 'Preview a color and convert between HEX, RGB, HSL, OKLCH, and Display P3. Find the nearest named color and inspect its channels.'],
@@ -60,6 +98,11 @@ const pages = {
     ['Inspector y conversor de colores', 'Previsualiza una muestra, convierte entre HEX, RGB, HSL, OKLCH y Display P3 y encuentra el color con nombre más cercano.'],
     ['Inspetor e conversor de cores', 'Pré-visualize uma cor, converta entre HEX, RGB, HSL, OKLCH e Display P3 e encontre a cor com nome mais próxima.'],
     ['Farbcode analysieren und umrechnen', 'Zeigen Sie Farben in der Vorschau, rechnen Sie HEX, RGB, HSL, OKLCH und Display P3 um und finden Sie ähnliche benannte Farben.'],
+    ['Ispettore e convertitore di codici colore', 'Visualizza un colore in anteprima, convertilo tra HEX, RGB, HSL, OKLCH e Display P3, trova il colore con nome più vicino e ispeziona i canali.'],
+    ['Färgkodsinspektör och konverterare', 'Förhandsgranska en färg och konvertera mellan HEX, RGB, HSL, OKLCH och Display P3. Hitta närmaste namngivna färg och granska kanalerna.'],
+    ['Inspektor i konwerter kodów kolorów', 'Podejrzyj kolor i przelicz go między HEX, RGB, HSL, OKLCH i Display P3. Znajdź najbliższy nazwany kolor i sprawdź jego składowe.'],
+    ['Renk Kodu İnceleyici ve Dönüştürücü', 'Bir rengi önizleyin ve HEX, RGB, HSL, OKLCH ile Display P3 arasında dönüştürün. En yakın isimli rengi bulun ve kanallarını inceleyin.'],
+    ['فاحص ومحول رموز الألوان', 'عاين أي لون وحوّله بين HEX وRGB وHSL وOKLCH وDisplay P3. اعثر على أقرب لون مسمّى وافحص قنواته الرقمية.'],
   ],
   'image-to-palette': [
     ['Color Palette from an Image', 'Extract a color palette from a photo. Crop the image, sample individual colors, and open the result in Palette Studio.'],
@@ -67,6 +110,11 @@ const pages = {
     ['Paleta de colores a partir de una imagen', 'Extrae una paleta de una foto. Recorta la imagen, toma muestras y abre el resultado en el estudio de paletas.'],
     ['Paleta de cores a partir de uma imagem', 'Extraia uma paleta de uma fotografia. Recorte a imagem, recolha amostras e abra o resultado no estúdio.'],
     ['Farbpalette aus einem Bild erstellen', 'Extrahieren Sie eine Palette aus einem Foto. Schneiden Sie das Bild zu, wählen Sie einzelne Farben aus und bearbeiten Sie das Ergebnis.'],
+    ['Palette di colori da un’immagine', 'Estrai una palette di colori da una foto. Ritaglia l’immagine, campiona singoli colori e apri il risultato nello studio palette.'],
+    ['Färgpalett från en bild', 'Extrahera en färgpalett från ett foto. Beskär bilden, mät enskilda färger och öppna resultatet i Palettstudion.'],
+    ['Paleta kolorów z obrazu', 'Wydobądź paletę kolorów ze zdjęcia. Przytnij obraz, pobierz pojedyncze próbki i otwórz wynik w Studiu palet.'],
+    ['Görselden Renk Paleti Oluşturma', 'Bir fotoğraftan renk paleti çıkarın. Görseli kırpın, tek tek renk örnekleyin ve sonucu Palet Stüdyosu’nda açın.'],
+    ['استخراج لوحة ألوان من صورة', 'استخرج لوحة ألوان من أي صورة. قصّ الصورة، والتقط ألوانًا فردية، وافتح النتيجة مباشرة في استوديو الألوان.'],
   ],
   'design-preview': [
     ['Color Palette Design Preview', 'See your palette on landing pages, dashboards, editorial layouts, and shop cards. Preview light and dark themes and inspect text contrast.'],
@@ -74,6 +122,11 @@ const pages = {
     ['Vista previa de paletas en diseños', 'Prueba tu paleta en páginas de inicio, paneles, diseños editoriales y fichas de producto con temas claros y oscuros.'],
     ['Pré-visualização de paletas em designs', 'Teste a sua paleta em páginas iniciais, painéis, modelos editoriais e cartões de produto com temas claros e escuros.'],
     ['Designvorschau für Farbpaletten', 'Testen Sie Ihre Palette auf Startseiten, in Dashboards, Artikeln und Produktkarten in heller und dunkler Darstellung.'],
+    ['Anteprima di design per palette colori', 'Visualizza la tua palette su landing page, dashboard, layout editoriali e schede prodotto con temi chiari e scuri e controllo del contrasto.'],
+    ['Designförhandsvisning av färgpaletter', 'Se din palett på landningssidor, instrumentpaneler, redaktionella layouter och produktkort i ljust och mörkt tema med kontrastkontroll.'],
+    ['Podgląd palety kolorów w projektach', 'Zobacz swoją paletę na stronach docelowych, w panelach, układach redakcyjnych i kartach produktów w jasnym oraz ciemnym motywie.'],
+    ['Renk Paleti Tasarım Önizleme', 'Paletinizi açılış sayfalarında, panolarda, editoryal düzenlerde ve ürün kartlarında görün. Açık ve koyu temaları deneyip metin kontrastını inceleyin.'],
+    ['معاينة لوحة الألوان في التصميم', 'شاهد لوحة ألوانك على صفحات الهبوط ولوحات المعلومات والتصاميم التحريرية وبطاقات المنتجات بالوضعين الفاتح والداكن.'],
   ],
   'gradient-studio': [
     ['CSS Gradient Generator', 'Create linear, radial, and conic gradients. Adjust color stops and interpolation, then copy CSS or export a preview.'],
@@ -81,6 +134,11 @@ const pages = {
     ['Generador de degradados CSS', 'Crea degradados lineales, radiales y cónicos. Ajusta las paradas y la interpolación, copia el CSS o exporta una vista previa.'],
     ['Gerador de degradês CSS', 'Crie degradês lineares, radiais e cónicos. Ajuste as cores e a interpolação, copie o CSS ou exporte uma pré-visualização.'],
     ['CSS-Farbverlauf-Generator', 'Erstellen Sie lineare, radiale und konische Verläufe. Bearbeiten Sie Farbstopps und Interpolation und kopieren Sie das CSS.'],
+    ['Generatore di sfumature CSS', 'Crea sfumature lineari, radiali e coniche. Regola punti colore e interpolazione, quindi copia il CSS o esporta un’anteprima.'],
+    ['CSS-gradientgenerator', 'Skapa linjära, radiella och koniska gradienter. Justera färgstopp och interpolering, kopiera CSS eller exportera en förhandsvisning.'],
+    ['Generator gradientów CSS', 'Twórz gradienty liniowe, radialne i stożkowe. Dostosuj punkty koloru i interpolację, a następnie skopiuj CSS lub wyeksportuj podgląd.'],
+    ['CSS Gradyan Oluşturucu', 'Doğrusal, radyal ve konik gradyanlar oluşturun. Renk duraklarını ve enterpolasyonu ayarlayın, CSS kodunu kopyalayın veya önizleme dışa aktarın.'],
+    ['مولد تدرجات CSS', 'أنشئ تدرجات خطية وشعاعية ومخروطية. اضبط نقاط اللون والاستيفاء اللوني، ثم انسخ شيفرة CSS أو صدّر معاينة.'],
   ],
   'gradient-steps': [
     ['Gradient to Color Palette', 'Sample a gradient into discrete color steps. Adjust the number of samples and open the resulting palette for editing.'],
@@ -88,6 +146,11 @@ const pages = {
     ['Convierte un degradado en paleta', 'Toma muestras de un degradado en pasos separados. Ajusta su número y abre la paleta resultante para editarla.'],
     ['Converter um degradê em paleta', 'Retire amostras de um degradê em etapas distintas. Ajuste a quantidade e abra a paleta resultante para edição.'],
     ['Farbverlauf in eine Palette umwandeln', 'Wählen Sie einzelne Farbstufen aus einem Verlauf. Passen Sie die Anzahl an und öffnen Sie die Palette zur Bearbeitung.'],
+    ['Da sfumatura a palette di colori', 'Campiona una sfumatura in passaggi colore distinti. Regola il numero di campioni e apri la palette ottenuta per modificarla.'],
+    ['Gradient till färgpalett', 'Dela upp en gradient i tydliga färgsteg. Justera antalet prover och öppna den färdiga paletten för redigering.'],
+    ['Gradient jako paleta kolorów', 'Podziel gradient na równe kroki kolorystyczne. Zmień liczbę próbek i otwórz uzyskaną paletę do dalszej edycji.'],
+    ['Gradyandan Renk Paletine', 'Bir gradyanı ayrı renk adımlarına bölün. Örnek sayısını ayarlayın ve oluşan paleti düzenlemek için açın.'],
+    ['تحويل التدرج إلى لوحة ألوان', 'قسّم أي تدرج إلى درجات لونية منفصلة. اضبط عدد العينات وافتح اللوحة الناتجة لتعديلها.'],
   ],
   moodboard: [
     ['Moodboard Maker', 'Arrange images, swatches, and text on a moodboard. Try backgrounds and layouts, then export a visual reference for your project.'],
@@ -95,6 +158,11 @@ const pages = {
     ['Creador de tableros de inspiración', 'Combina imágenes, colores y texto. Prueba fondos y composiciones y exporta una referencia visual para tu proyecto.'],
     ['Criador de painéis de inspiração', 'Combine imagens, amostras de cores e texto. Experimente fundos e composições e exporte uma referência visual.'],
     ['Moodboard erstellen', 'Ordnen Sie Bilder, Farbmuster und Text an. Probieren Sie Hintergründe und Layouts aus und exportieren Sie Ihr Moodboard.'],
+    ['Creatore di moodboard', 'Disponi immagini, campioni colore e testo su una moodboard. Prova sfondi e layout ed esporta un riferimento visivo per il tuo progetto.'],
+    ['Moodboard-skapare', 'Ordna bilder, färgprover och text på en moodboard. Testa bakgrunder och layouter och exportera en visuell referens för ditt projekt.'],
+    ['Kreator moodboardów', 'Układaj zdjęcia, próbki kolorów i tekst na moodboardzie. Wypróbuj różne tła i układy, a potem wyeksportuj planszę inspiracji.'],
+    ['Moodboard Oluşturucu', 'Görselleri, renk örneklerini ve metni bir moodboard üzerinde düzenleyin. Arka planları ve düzenleri deneyip projeniz için görsel referans dışa aktarın.'],
+    ['صانع لوحات الإلهام', 'رتّب الصور وعينات الألوان والنصوص في لوحة إلهام. جرّب الخلفيات والتنسيقات المختلفة ثم صدّر مرجعًا بصريًا لمشروعك.'],
   ],
   tailwind: [
     ['Tailwind CSS Colors and Palette Generator', 'Browse Tailwind v3 and v4 color families, preview utility classes, and generate a custom 11-shade scale for your theme.'],
@@ -102,6 +170,11 @@ const pages = {
     ['Colores Tailwind CSS y generador de paletas', 'Explora las familias de Tailwind v3 y v4, prueba clases de utilidad y genera una escala de 11 tonos para tu tema.'],
     ['Cores Tailwind CSS e gerador de paletas', 'Explore as famílias de Tailwind v3 e v4, teste classes utilitárias e gere uma escala de 11 tons para o seu tema.'],
     ['Tailwind-CSS-Farben und Palettengenerator', 'Entdecken Sie die Farben von Tailwind v3 und v4, testen Sie Hilfsklassen und erstellen Sie eine eigene Skala mit 11 Abstufungen.'],
+    ['Colori Tailwind CSS e generatore di palette', 'Sfoglia le famiglie di colori Tailwind v3 e v4, visualizza le classi utility e genera una scala personalizzata di 11 tonalità per il tuo tema.'],
+    ['Tailwind CSS-färger och palettgenerator', 'Bläddra bland färgfamiljerna i Tailwind v3 och v4, förhandsgranska utility-klasser och generera en egen 11-stegsskala för ditt tema.'],
+    ['Kolory Tailwind CSS i generator palet', 'Przeglądaj rodziny kolorów Tailwind v3 i v4, sprawdzaj klasy użytkowe i generuj własną 11-stopniową skalę odcieni dla swojego motywu.'],
+    ['Tailwind CSS Renkleri ve Palet Oluşturucu', 'Tailwind v3 ve v4 renk ailelerine göz atın, yardımcı sınıfları önizleyin ve temanız için özel 11 tonlu bir renk ölçeği oluşturun.'],
+    ['ألوان Tailwind CSS ومولد التدرجات', 'تصفح عائلات ألوان Tailwind v3 وv4، وعاين الفئات المساعدة، وأنشئ مقياسًا مخصصًا من 11 درجة لثيمك.'],
   ],
   'type-playground': [
     ['Typography Playground and Font Tester', 'Test fonts with your own text, adjust size, weight, spacing, and color, then export a sample or CSS.'],
@@ -109,6 +182,11 @@ const pages = {
     ['Laboratorio tipográfico y probador de fuentes', 'Prueba fuentes con tu texto, ajusta tamaño, grosor, espaciado y color y exporta una muestra o el CSS.'],
     ['Oficina tipográfica e testador de fontes', 'Teste fontes com o seu texto, ajuste tamanho, peso, espaçamento e cor e exporte uma amostra ou o CSS.'],
     ['Typografie-Werkstatt und Schrifttest', 'Testen Sie Schriften mit eigenem Text, passen Sie Größe, Stärke, Abstände und Farbe an und exportieren Sie ein Beispiel oder CSS.'],
+    ['Laboratorio tipografico e tester di font', 'Prova i font con il tuo testo, regola dimensione, peso, spaziatura e colore, poi esporta un campione o il CSS.'],
+    ['Typografilabb och typsnittstestare', 'Testa typsnitt med din egen text, justera storlek, vikt, avstånd och färg och exportera ett prov eller CSS.'],
+    ['Laboratorium typografii i tester fontów', 'Testuj fonty na własnym tekście, dostosuj rozmiar, grubość, odstępy i kolor, a następnie wyeksportuj próbkę lub CSS.'],
+    ['Tipografi Alanı ve Yazı Tipi Test Aracı', 'Yazı tiplerini kendi metninizle test edin; boyut, kalınlık, boşluk ve rengi ayarlayıp örnek veya CSS dışa aktarın.'],
+    ['مختبر الطباعة وتجربة الخطوط', 'اختبر الخطوط بنصك الخاص، واضبط الحجم والوزن والتباعد واللون، ثم صدّر عينة أو شيفرة CSS.'],
   ],
   'color-guide': [
     ['Color Guide for Palettes and Contrast', 'Get guidance on building a palette, assigning color roles, and improving a text and background color pair.'],
@@ -116,6 +194,11 @@ const pages = {
     ['Guía de paletas y contraste', 'Recibe orientación para crear una paleta, asignar roles a los colores y mejorar el contraste entre el texto y su fondo.'],
     ['Guia de paletas e contraste', 'Obtenha orientação para criar uma paleta, atribuir funções às cores e melhorar o contraste entre o texto e o fundo.'],
     ['Farbassistent für Paletten und Kontrast', 'Erhalten Sie Hilfe beim Erstellen einer Palette, beim Zuweisen von Farbrollen und beim Verbessern des Textkontrasts.'],
+    ['Guida ai colori per palette e contrasto', 'Ricevi consigli pratici per creare una palette, assegnare ruoli ai colori e migliorare il contrasto tra testo e sfondo.'],
+    ['Färgguide för paletter och kontrast', 'Få vägledning om hur du bygger en palett, tilldelar färgroller och förbättrar kontrasten mellan text och bakgrund.'],
+    ['Przewodnik po paletach i kontraście', 'Uzyskaj wskazówki dotyczące tworzenia palety, przypisywania ról kolorom i poprawy kontrastu tekstu na tle.'],
+    ['Paletler ve Kontrast için Renk Rehberi', 'Palet oluşturma, renk rolleri atama ve metin ile arka plan arasındaki kontrastı iyileştirme konusunda rehberlik alın.'],
+    ['دليل الألوان للوحات والتباين', 'احصل على إرشادات لبناء لوحة ألوان، وتعيين أدوار الألوان، وتحسين تباين النص مع الخلفية.'],
   ],
   contact: [
     ['Contact and Support', 'Contact Color Kitchen for product support, accessibility, privacy, or questions about licensing.'],
@@ -123,6 +206,11 @@ const pages = {
     ['Contacto y soporte', 'Contacta con Color Kitchen para consultas de soporte, accesibilidad, privacidad o licencias.'],
     ['Contacto e suporte', 'Contacte a Color Kitchen para questões de suporte, acessibilidade, privacidade ou licenciamento.'],
     ['Kontakt und Support', 'Kontaktieren Sie Color Kitchen bei Fragen zu Support, Barrierefreiheit, Datenschutz oder Lizenzen.'],
+    ['Contatti e supporto', 'Contatta Color Kitchen per supporto sul prodotto, accessibilità, privacy o domande sulle licenze.'],
+    ['Kontakt och support', 'Kontakta Color Kitchen för produktsupport, tillgänglighet, integritet eller frågor om licenser.'],
+    ['Kontakt i wsparcie', 'Skontaktuj się z Color Kitchen w sprawach wsparcia, dostępności, prywatności lub licencji.'],
+    ['İletişim ve Destek', 'Ürün desteği, erişilebilirlik, gizlilik veya lisanslama soruları için Color Kitchen ile iletişime geçin.'],
+    ['التواصل والدعم', 'تواصل مع Color Kitchen لدعم المنتج أو إمكانية الوصول أو الخصوصية أو الأسئلة المتعلقة بالترخيص.'],
   ],
   advertise: [
     ['Advertising Inquiries', 'Read about advertising placements on Color Kitchen and send an advertising inquiry.'],
@@ -130,6 +218,11 @@ const pages = {
     ['Consultas publicitarias', 'Consulta los espacios publicitarios de Color Kitchen y envía una consulta.'],
     ['Pedidos de publicidade', 'Consulte os espaços publicitários da Color Kitchen e envie um pedido de informação.'],
     ['Anfragen zu Werbeplätzen', 'Informieren Sie sich über Werbeplätze bei Color Kitchen und senden Sie eine Anfrage.'],
+    ['Richieste pubblicitarie', 'Scopri gli spazi pubblicitari su Color Kitchen e invia una richiesta commerciale.'],
+    ['Annonsförfrågningar', 'Läs om annonsplatser på Color Kitchen och skicka en annonsförfrågan.'],
+    ['Zapytania reklamowe', 'Poznaj możliwości emisji reklam w Color Kitchen i wyślij zapytanie reklamowe.'],
+    ['Reklam Başvuruları', 'Color Kitchen üzerindeki reklam yerleşimleri hakkında bilgi alın ve reklam talebi gönderin.'],
+    ['استفسارات الإعلان', 'اطلع على مساحات الإعلان المتاحة في Color Kitchen وأرسل استفسارًا إعلانيًا.'],
   ],
 } as const satisfies Partial<Record<Screen, LocalizedMetadata>>;
 
@@ -139,19 +232,31 @@ export function pageSeo(locale: Locale, screen: Screen): Metadata | undefined {
   return Object.hasOwn(pages, screen) ? pages[screen as keyof typeof pages][locales.indexOf(locale)] : undefined;
 }
 
+const seoLabelList = [
+  { breadcrumb: 'Breadcrumb', image: 'Color Kitchen wordmark above five color swatches', codes: 'Palette color codes',
+    palette: 'Color Palette', gradient: 'CSS Gradient', font: 'Font Preview', collections: 'Browse collections' },
+  { breadcrumb: 'Fil d’Ariane', image: 'Nom Color Kitchen au-dessus de cinq échantillons de couleur', codes: 'Codes des couleurs de la palette',
+    palette: 'Palette de couleurs', gradient: 'Dégradé CSS', font: 'Aperçu de la police', collections: 'Explorer les collections' },
+  { breadcrumb: 'Ruta de navegación', image: 'Nombre Color Kitchen sobre cinco muestras de color', codes: 'Códigos de color de la paleta',
+    palette: 'Paleta de colores', gradient: 'Degradado CSS', font: 'Vista previa de la fuente', collections: 'Explorar colecciones' },
+  { breadcrumb: 'Percurso de navegação', image: 'Nome Color Kitchen acima de cinco amostras de cor', codes: 'Códigos de cor da paleta',
+    palette: 'Paleta de cores', gradient: 'Degradê CSS', font: 'Pré-visualização da fonte', collections: 'Explorar coleções' },
+  { breadcrumb: 'Brotkrümelnavigation', image: 'Schriftzug Color Kitchen über fünf Farbmustern', codes: 'Farbcodes der Palette',
+    palette: 'Farbpalette', gradient: 'CSS-Farbverlauf', font: 'Schriftvorschau', collections: 'Sammlungen entdecken' },
+  { breadcrumb: 'Percorso di navigazione', image: 'Logo Color Kitchen sopra cinque campioni di colore', codes: 'Codici colore della palette',
+    palette: 'Palette di colori', gradient: 'Sfumatura CSS', font: 'Anteprima font', collections: 'Sfoglia le collezioni' },
+  { breadcrumb: 'Brödsmulor', image: 'Ordmärket Color Kitchen ovanför fem färgprover', codes: 'Palettens färgkoder',
+    palette: 'Färgpalett', gradient: 'CSS-gradient', font: 'Förhandsvisning av typsnitt', collections: 'Bläddra i samlingar' },
+  { breadcrumb: 'Ścieżka nawigacji', image: 'Logo Color Kitchen nad pięcioma próbkami kolorów', codes: 'Kody kolorów palety',
+    palette: 'Paleta kolorów', gradient: 'Gradient CSS', font: 'Podgląd fontu', collections: 'Przeglądaj kolekcje' },
+  { breadcrumb: 'İçerik haritası', image: 'Beş renk örneğinin üzerinde Color Kitchen logosu', codes: 'Palet renk kodları',
+    palette: 'Renk Paleti', gradient: 'CSS Gradyanı', font: 'Yazı Tipi Önizlemesi', collections: 'Koleksiyonlara göz at' },
+  { breadcrumb: 'مسار التنقل', image: 'شعار Color Kitchen فوق خمس عينات لونية', codes: 'رموز ألوان اللوحة',
+    palette: 'لوحة ألوان', gradient: 'تدرج CSS', font: 'معاينة الخط', collections: 'تصفح المجموعات' },
+] as const;
+
 export function seoLabels(locale: Locale) {
-  return [
-    { breadcrumb: 'Breadcrumb', image: 'Color Kitchen wordmark above five color swatches', codes: 'Palette color codes',
-      palette: 'Color Palette', gradient: 'CSS Gradient', font: 'Font Preview', collections: 'Browse collections' },
-    { breadcrumb: 'Fil d’Ariane', image: 'Nom Color Kitchen au-dessus de cinq échantillons de couleur', codes: 'Codes des couleurs de la palette',
-      palette: 'Palette de couleurs', gradient: 'Dégradé CSS', font: 'Aperçu de la police', collections: 'Explorer les collections' },
-    { breadcrumb: 'Ruta de navegación', image: 'Nombre Color Kitchen sobre cinco muestras de color', codes: 'Códigos de color de la paleta',
-      palette: 'Paleta de colores', gradient: 'Degradado CSS', font: 'Vista previa de la fuente', collections: 'Explorar colecciones' },
-    { breadcrumb: 'Percurso de navegação', image: 'Nome Color Kitchen acima de cinco amostras de cor', codes: 'Códigos de cor da paleta',
-      palette: 'Paleta de cores', gradient: 'Degradê CSS', font: 'Pré-visualização da fonte', collections: 'Explorar coleções' },
-    { breadcrumb: 'Brotkrümelnavigation', image: 'Schriftzug Color Kitchen über fünf Farbmustern', codes: 'Farbcodes der Palette',
-      palette: 'Farbpalette', gradient: 'CSS-Farbverlauf', font: 'Schriftvorschau', collections: 'Sammlungen entdecken' },
-  ][locales.indexOf(locale)]!;
+  return seoLabelList[locales.indexOf(locale)]!;
 }
 
 const globalKeywords: Record<Locale, string> = {
@@ -160,6 +265,11 @@ const globalKeywords: Record<Locale, string> = {
   es: 'paleta de colores, paletas de colores, esquema de colores, esquemas de colores, combinaciones de colores, tema de colores, temas de colores, generador de paletas de colores, generador de esquemas de colores, generador aleatorio de paletas de colores, generador de paletas UI, generador de círculo cromático, paleta de colores a partir de una imagen, extraer paleta de colores de una imagen, selector de color de imagen, círculo cromático, rueda de colores hex, selector de color, códigos de color hex, nombres de colores, esquemas de colores web, paleta de colores para sitio web, paleta de colores UI, paleta de colores de marca, colores complementarios, colores análogos, esquema de colores triádico, paleta de colores monocromática, paleta de colores pastel, paleta de colores vintage, paleta de colores estética, paleta de colores neutros, colores bonitos',
   pt: 'paleta de cores, paletas de cores, esquema de cores, esquemas de cores, combinações de cores, tema de cores, temas de cores, gerador de paletas de cores, gerador de esquemas de cores, gerador aleatório de paletas de cores, gerador de paleta UI, gerador de círculo cromático, paleta de cores a partir de uma imagem, extrair paleta de cores de uma imagem, seletor de cores de imagem, círculo cromático, roda de cores hex, seletor de cores, códigos de cores hex, nomes de cores, esquemas de cores web, paleta de cores para site, paleta de cores UI, paleta de cores de marca, cores complementares, cores análogas, esquema de cores triádico, paleta de cores monocromática, paleta de cores pastel, paleta de cores vintage, paleta de cores estética, paleta de cores neutras, cores bonitas',
   de: 'Farbpalette, Farbpaletten, Farbschema, Farbschemata, Farbkombinationen, Farbthema, Farbthemen, Farbpaletten-Generator, Farbschema-Generator, Zufalls-Farbpaletten-Generator, UI-Farbpaletten-Generator, Farbkreis-Generator, Farbpalette aus Bild, Farbpalette aus Bild extrahieren, Bild-Farbwähler, Farbkreis, HEX-Farbkreis, Farbwähler, HEX-Farbcodes, Farbnamen, Web-Farbschemata, Website-Farbpalette, UI-Farbpalette, Marken-Farbpalette, Komplementärfarben, analoge Farben, triadisches Farbschema, monochromatische Farbpalette, Pastell-Farbpalette, Vintage-Farbpalette, ästhetische Farbpalette, neutrale Farbpalette, schöne Farben',
+  it: 'palette colori, palette di colori, schema colori, schemi di colori, combinazioni di colori, tema colori, temi di colori, generatore di palette colori, generatore di schemi colori, generatore casuale di palette colori, generatore palette UI, generatore ruota dei colori, palette colori da immagine, estrarre palette colori da immagine, selettore colore da immagine, ruota dei colori, cerchio cromatico hex, selettore di colori, codici colore hex, nomi dei colori, schemi colori web, palette colori sito web, palette colori UI, palette colori brand, colori complementari, colori analoghi, schema colori triadico, palette colori monocromatica, palette colori pastello, palette colori vintage, palette colori estetica, palette colori neutri, bei colori',
+  sv: 'färgpalett, färgpaletter, färgschema, färgscheman, färgkombinationer, färgtema, färgteman, färgpalettgenerator, färgschemagenerator, slumpmässig färgpalettgenerator, UI-färgpalettgenerator, färghjulsgenerator, färgpalett från bild, extrahera färgpalett från bild, färgväljare från bild, färghjul, hex-färghjul, färgväljare, hex-färgkoder, färgnamn, webbfärgscheman, färgpalett för webbplats, UI-färgpalett, varumärkespalett, komplementfärger, analoga färger, triadiskt färgschema, monokromatisk färgpalett, pastellfärgpalett, vintagefärgpalett, estetisk färgpalett, neutral färgpalett, fina färger',
+  pl: 'paleta kolorów, palety kolorów, schemat kolorów, schematy kolorów, kombinacje kolorów, motyw kolorystyczny, motywy kolorystyczne, generator palet kolorów, generator schematów kolorów, losowy generator palet kolorów, generator palet UI, generator koła barw, paleta kolorów ze zdjęcia, wydobyj paletę kolorów z obrazu, próbnik kolorów z obrazu, koło barw, koło kolorów hex, próbnik kolorów, kody kolorów hex, nazwy kolorów, palety kolorów na stronę, paleta kolorów strony internetowej, paleta kolorów UI, paleta kolorów marki, kolory dopełniające, kolory analogiczne, schemat triadyczny, paleta monochromatyczna, paleta pastelowa, paleta vintage, estetyczna paleta kolorów, neutralna paleta kolorów, ładne kolory',
+  tr: 'renk paleti, renk paletleri, renk şeması, renk şemaları, renk kombinasyonları, renk teması, renk temaları, renk paleti oluşturucu, renk şeması oluşturucu, rastgele renk paleti oluşturucu, UI renk paleti oluşturucu, renk çarkı oluşturucu, görselden renk paleti, resimden renk paleti çıkarma, görsel renk seçici, renk çarkı, hex renk çarkı, renk seçici, hex renk kodları, renk isimleri, web renk şemaları, web sitesi renk paleti, UI renk paleti, marka renk paleti, tamamlayıcı renkler, benzer renkler, üçlü renk şeması, monokromatik renk paleti, pastel renk paleti, vintage renk paleti, estetik renk paleti, nötr renk paleti, güzel renkler',
+  ar: 'لوحة ألوان، لوحات ألوان، مخطط ألوان، مخططات ألوان، تنسيق الألوان، ثيم ألوان، ثيمات ألوان، مولد لوحات الألوان، مولد مخططات الألوان، مولد لوحة ألوان عشوائية، مولد لوحة ألوان واجهة المستخدم، مولد عجلة الألوان، لوحة ألوان من صورة، استخراج لوحة ألوان من صورة، أداة التقاط الألوان من الصور، عجلة الألوان، عجلة ألوان hex، منتقي الألوان، رموز ألوان hex، أسماء الألوان، ألوان مواقع الويب، لوحة ألوان موقع إلكتروني، لوحة ألوان UI، لوحة ألوان العلامة التجارية، ألوان متكاملة، ألوان متجاورة، نظام ألوان ثلاثي، لوحة ألوان أحادية اللون، لوحة ألوان باستيل، لوحة ألوان كلاسيكية، لوحة ألوان جمالية، لوحة ألوان محايدة، ألوان جميلة',
 };
 
 export function seoKeywords(locale: Locale) {

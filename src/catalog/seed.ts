@@ -57,7 +57,7 @@ async function prepare(entry: CatalogSeed) {
     throw new RangeError('Invalid catalog seed identity or revision.');
   }
   const translations: Record<string, Translation & { body: null }> = {};
-  if (Object.keys(entry.translations).length !== locales.length) throw new RangeError('Seeds require all five locales.');
+  if (Object.keys(entry.translations).length !== locales.length) throw new RangeError('Seeds require all supported locales.');
   for (const locale of locales) {
     const translation = entry.translations[locale];
     if (!translation?.title.trim() || !translation.summary.trim()) throw new RangeError(`Missing ${locale} seed text.`);
@@ -137,28 +137,36 @@ async function prepare(entry: CatalogSeed) {
   return { payload, origin, licenseId, attribution, sourceUri, sourceVersion, sourceDigest, licenseUri, translations };
 }
 
-async function seedPaletteMood(client: ClientBase, mood: PaletteMood) {
+async function seedPaletteMood(client: ClientBase, mood: PaletteMood, targetLocales: readonly Locale[]) {
   await client.query("INSERT INTO ck.tag (tag_id,slug,facet) VALUES ($1,$2,'mood') ON CONFLICT (slug) DO NOTHING", [randomUUID(), mood]);
   const { rows: [tag] } = await client.query<{ tag_id: string }>("SELECT tag_id FROM ck.tag WHERE slug=$1 AND facet='mood'", [mood]);
   if (!tag) throw new Error(`Conflicting catalog tag for ${mood}.`);
   const labels = paletteMoods[mood];
   await client.query(`INSERT INTO ck.tag_text (tag_id,locale,label)
     SELECT $1, labels.locale, labels.label FROM unnest($2::text[],$3::text[]) AS labels(locale,label)
-    ON CONFLICT DO NOTHING`, [tag.tag_id, locales, locales.map(locale => labels[locale])]);
+    ON CONFLICT DO NOTHING`, [tag.tag_id, targetLocales, targetLocales.map(locale => labels[locale])]);
   return tag.tag_id;
 }
 
-export async function seedCatalog(client: ClientBase, entries: readonly CatalogSeed[]) {
+export async function seedCatalog(
+  client: ClientBase,
+  entries: readonly CatalogSeed[],
+  targetLocales: readonly Locale[] = locales,
+) {
   const prepared = await Promise.all(entries.map(async entry => ({ entry, content: await prepare(entry) })));
   prepared.sort((a, b) => a.entry.itemId.localeCompare(b.entry.itemId) || a.entry.revision - b.entry.revision);
   return inTransaction(client, async () => {
     const moods = new Set(entries.flatMap(entry => entry.kind === 'palette' && entry.mood ? [entry.mood] : []));
     const tagIds = new Map<PaletteMood, string>();
-    for (const mood of [...moods].sort()) tagIds.set(mood, await seedPaletteMood(client, mood));
+    for (const mood of [...moods].sort()) tagIds.set(mood, await seedPaletteMood(client, mood, targetLocales));
     let inserted = 0;
     for (const { entry, content } of prepared) {
       const { itemId, kind, slug, revision, featuredRank } = entry;
       const tagId = entry.kind === 'palette' && entry.mood ? tagIds.get(entry.mood)! : null;
+      const expectedContent = targetLocales.length === locales.length ? content : {
+        ...content,
+        translations: Object.fromEntries(targetLocales.map(locale => [locale, content.translations[locale]!])),
+      };
       await client.query(`INSERT INTO ck.catalog_item (item_id, kind, slug, featured_rank)
         VALUES ($1, $2, $3, $4) ON CONFLICT (item_id) DO NOTHING`, [itemId, kind, slug, featuredRank]);
       const item = (await client.query<{ kind: string; slug: string; row_version: string }>(
@@ -166,38 +174,72 @@ export async function seedCatalog(client: ClientBase, entries: readonly CatalogS
       )).rows[0];
       if (!item || item.kind !== kind || item.slug !== slug) throw new Error(`Conflicting seed identity for ${slug}.`);
 
-      const prior = (await client.query<{ sealed: boolean; matches: boolean }>(`
-        SELECT sealed_at IS NOT NULL AS sealed,
-          jsonb_build_object('payload', payload, 'origin', origin, 'licenseId', license_id,
-            'attribution', attribution, 'sourceUri', source_uri, 'sourceVersion', source_version,
-            'sourceDigest', source_digest, 'licenseUri', license_uri, 'translations',
+      const existing = (await client.query<{
+        rev: number;
+        sealed: boolean;
+        matches: boolean;
+        localeUpgrade: boolean;
+      }>(`
+        SELECT r.rev, r.sealed_at IS NOT NULL AS sealed,
+          jsonb_build_object('payload', r.payload, 'origin', r.origin, 'licenseId', r.license_id,
+            'attribution', r.attribution, 'sourceUri', r.source_uri, 'sourceVersion', r.source_version,
+            'sourceDigest', r.source_digest, 'licenseUri', r.license_uri, 'translations',
             (SELECT jsonb_object_agg(t.locale, jsonb_build_object('title', t.title, 'summary', t.summary, 'body', t.body))
               FROM ck.catalog_text AS t WHERE t.item_id = r.item_id AND t.rev = r.rev))
-          = $3::jsonb AND ($4::uuid IS NULL OR EXISTS (
-            SELECT 1 FROM ck.catalog_revision_tag WHERE item_id=r.item_id AND rev=r.rev AND tag_id=$4
-          )) AS matches
-        FROM ck.catalog_revision AS r WHERE r.item_id = $1 AND r.rev = $2
-      `, [itemId, revision, content, tagId])).rows[0];
+          = $2::jsonb AND ($3::uuid IS NULL OR EXISTS (
+            SELECT 1 FROM ck.catalog_revision_tag WHERE item_id=r.item_id AND rev=r.rev AND tag_id=$3
+          )) AS matches,
+          (r.sealed_at IS NOT NULL
+            AND jsonb_build_object('payload', r.payload, 'origin', r.origin, 'licenseId', r.license_id,
+              'attribution', r.attribution, 'sourceUri', r.source_uri, 'sourceVersion', r.source_version,
+              'sourceDigest', r.source_digest, 'licenseUri', r.license_uri)
+            = ($2::jsonb - 'translations')
+            AND ($3::uuid IS NULL OR EXISTS (
+              SELECT 1 FROM ck.catalog_revision_tag WHERE item_id=r.item_id AND rev=r.rev AND tag_id=$3
+            ))
+            AND (SELECT count(*) FROM ck.catalog_text AS t WHERE t.item_id = r.item_id AND t.rev = r.rev) < $4
+            AND NOT EXISTS (
+              SELECT 1 FROM ck.catalog_text AS t
+              WHERE t.item_id = r.item_id AND t.rev = r.rev
+                AND ($2::jsonb -> 'translations' -> (t.locale::text))
+                  IS DISTINCT FROM jsonb_build_object('title', t.title, 'summary', t.summary, 'body', t.body)
+            )
+          ) AS "localeUpgrade"
+        FROM ck.catalog_revision AS r
+        WHERE r.item_id = $1
+        ORDER BY r.rev DESC
+      `, [itemId, expectedContent, tagId, targetLocales.length])).rows;
+      const prior = existing.find(row => row.rev === revision);
+      let targetRevision = revision;
       if (prior) {
-        if (!prior.sealed || !prior.matches) throw new Error(`Seed revision conflict for ${slug}. Assign a new revision.`);
-        continue;
-      }
-      if ((await client.query('SELECT 1 FROM ck.catalog_revision WHERE item_id = $1 AND rev >= $2', [itemId, revision])).rowCount) {
+        if (prior.sealed && prior.matches) continue;
+        if (prior.localeUpgrade) {
+          const latest = existing[0]!;
+          if (latest.rev > revision && latest.sealed && latest.matches) continue;
+          if (latest.rev === revision) {
+            targetRevision = revision + 1;
+          } else {
+            throw new Error(`Seed revision conflict for ${slug}. Assign a new revision.`);
+          }
+        } else {
+          throw new Error(`Seed revision conflict for ${slug}. Assign a new revision.`);
+        }
+      } else if (existing.some(row => row.rev >= revision)) {
         throw new Error(`Seed would replace a newer revision of ${slug}.`);
       }
       await client.query(`INSERT INTO ck.catalog_revision
         (item_id, rev, payload, origin, source_uri, source_version, source_digest, license_id, license_uri, attribution)
         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,
-      [itemId, revision, content.payload, content.origin, content.sourceUri, content.sourceVersion,
+      [itemId, targetRevision, content.payload, content.origin, content.sourceUri, content.sourceVersion,
         content.sourceDigest, content.licenseId, content.licenseUri, content.attribution]);
-      for (const locale of locales) {
+      for (const locale of targetLocales) {
         const translation = content.translations[locale]!;
         await client.query('INSERT INTO ck.catalog_text (item_id, rev, locale, title, summary) VALUES ($1,$2,$3,$4,$5)',
-          [itemId, revision, locale, translation.title, translation.summary]);
+          [itemId, targetRevision, locale, translation.title, translation.summary]);
       }
-      if (tagId) await client.query('INSERT INTO ck.catalog_revision_tag (item_id,rev,tag_id) VALUES ($1,$2,$3)', [itemId, revision, tagId]);
-      await publishLocalizedRevision(client, { itemId, revision, itemVersion: item.row_version,
-        editVersion: locales.length + 1 + Number(tagId !== null) });
+      if (tagId) await client.query('INSERT INTO ck.catalog_revision_tag (item_id,rev,tag_id) VALUES ($1,$2,$3)', [itemId, targetRevision, tagId]);
+      await publishLocalizedRevision(client, { itemId, revision: targetRevision, itemVersion: item.row_version,
+        editVersion: targetLocales.length + 1 + Number(tagId !== null) });
       inserted++;
     }
     return { inserted, unchanged: prepared.length - inserted };

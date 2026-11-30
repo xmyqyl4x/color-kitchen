@@ -3,7 +3,10 @@ import { colorCss } from '../color/css.js';
 import { guideRoles, InvalidGuideReply } from './response.js';
 import { guideOutputTokens, type GuideProvider } from './service.js';
 
-const languages = { en: 'English', fr: 'French', es: 'Spanish', pt: 'Portuguese', de: 'German' } as const;
+const languages = {
+  en: 'English', fr: 'French', es: 'Spanish', pt: 'Portuguese', de: 'German',
+  it: 'Italian', sv: 'Swedish', pl: 'Polish', tr: 'Turkish', ar: 'Arabic',
+} as const;
 const schema = jsonSchema({
   type: 'object',
   additionalProperties: false,

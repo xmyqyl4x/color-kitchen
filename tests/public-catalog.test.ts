@@ -26,7 +26,7 @@ test('public details and policy metadata use one localized release and advertise
     `, [id]);
     for (const locale of locales) await client.query('INSERT INTO ck.catalog_text VALUES ($1,1,$2,$3,$4,$5)',
       [id, locale, 'Test ' + locale, 'Summary ' + locale, 'Body ' + locale]);
-    await publishLocalizedRevision(client, { itemId: id, revision: 1, itemVersion: 1, editVersion: 6 });
+    await publishLocalizedRevision(client, { itemId: id, revision: 1, itemVersion: 1, editVersion: 1 + locales.length });
     const policy = await publicPolicy(client, 'cookies', 'fr');
     assert.equal(policy?.entry.body, 'Body fr');
     assert.equal(policy.metadata.alternates.pt, '/pt/cookies');

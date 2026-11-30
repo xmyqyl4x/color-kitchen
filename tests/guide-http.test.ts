@@ -12,8 +12,11 @@ import { withMigratedDatabase } from './postgres.js';
 const now = () => new Date('2026-11-22T12:00:00.000Z');
 const base = { submitted: true, locale: 'en', prompt: 'A darker foreground', shareSwatches: true,
   selectedColors: [parseColor('#585E78')], history: [{ role: 'user', text: 'Earlier question' }] };
-const replies = { en: 'Try indigo.', fr: 'Essayez un indigo.', es: 'Prueba un añil.', pt: 'Experimente um índigo.',
-  de: 'Probieren Sie Indigo.' } as const;
+const replies = {
+  en: 'Try indigo.', fr: 'Essayez un indigo.', es: 'Prueba un añil.', pt: 'Experimente um índigo.',
+  de: 'Probieren Sie Indigo.', it: 'Prova l’indaco.', sv: 'Prova indigo.', pl: 'Wypróbuj indygo.',
+  tr: 'Çivit mavisini deneyin.', ar: 'جرّب اللون النيلي.',
+} as const;
 
 test('anonymous HTTP Guide serves all languages and throttles against the real budget', async () => {
   await withMigratedDatabase(async (_, connectionString) => {
@@ -24,7 +27,7 @@ test('anonymous HTTP Guide serves all languages and throttles against the real b
       return { message: replies[value.locale], colors: ['#070707'], roles: [{ name: 'text', index: 0 }],
         contrasts: [{ foreground: '#070707', background: '#777777', backing: null }] };
     } }, admission: postgresGuideAdmission(pool, {
-      burst: { limit: 5, windowSeconds: 60 }, provider: { limit: 20_000, windowSeconds: 86_400 },
+      burst: { limit: locales.length, windowSeconds: 60 }, provider: { limit: 20_000, windowSeconds: 86_400 },
     }) });
     try {
       await withHttp(guide, async origin => {
@@ -45,7 +48,7 @@ test('anonymous HTTP Guide serves all languages and throttles against the real b
         assert.equal(limited.status, 429);
         assert.equal(limited.headers.get('retry-after'), '60');
         assert.equal((await limited.json()).error.retryAt, '2026-11-22T12:01:00.000Z');
-        assert.equal(input.length, 5);
+        assert.equal(input.length, locales.length);
         assert.deepEqual(input[0]?.colors, base.selectedColors);
         assert.deepEqual(input[0]?.history, base.history);
       });

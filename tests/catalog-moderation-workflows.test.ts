@@ -38,12 +38,12 @@ test('catalog moderation compares source translations and retries invalidation a
     const english = draft.translations.find(entry => entry.locale === 'en')!;
     await editor.translate({ ...english, title: 'Revised forest', itemId, revision: 2, expectedEditVersion: draft.editVersion });
     const stale = (await publisher.draft(itemId, 2))!;
-    assert.deepEqual([...stale.staleLocales].sort(), ['de', 'es', 'fr', 'pt']);
+    assert.deepEqual([...stale.staleLocales].sort(), locales.filter(code => code !== 'en').sort());
     const french = stale.translations.find(entry => entry.locale === 'fr')!;
     await editor.translate({ ...french, itemId, revision: 2, expectedEditVersion: stale.editVersion });
     const compared = (await publisher.compare(itemId, 1, 2))!;
     assert.deepEqual(compared.translations.map(entry => entry.locale), ['en']);
-    assert.deepEqual([...(await publisher.draft(itemId, 2))!.staleLocales].sort(), ['de', 'es', 'pt']);
+    assert.deepEqual([...(await publisher.draft(itemId, 2))!.staleLocales].sort(), locales.filter(code => code !== 'en' && code !== 'fr').sort());
     assert.deepEqual(await publicVersions(), original);
 
     const stamp = Date.now().toString(16).padStart(12, '0');
@@ -53,7 +53,7 @@ test('catalog moderation compares source translations and retries invalidation a
     assert.equal((await publisher.review(command)).status, 'allowed');
     const committed = await publisher.publish(command);
     assert.equal(committed.status, 'published');
-    assert.deepEqual((await publicVersions()).map(value => value?.entry.revision), [2, 2, 2, 2, 2]);
+    assert.deepEqual((await publicVersions()).map(value => value?.entry.revision), locales.map(() => 2));
     assert.deepEqual(await publisher.publish(command), committed);
     assert.equal(delivered.length, 1);
     const first = await client.query('SELECT attempts,last_failure_at,finished_at FROM ck.catalog_invalidation WHERE item_id=$1', [itemId]);

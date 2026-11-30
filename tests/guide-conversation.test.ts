@@ -9,8 +9,12 @@ import { withHttp } from './http.js';
 
 test('anonymous Guide keeps local mode offline and carries explicit context across hosted turns in all locales', async () => {
   const calls: GuideProviderInput[] = [];
-  const names = { en: 'Try this shade.', fr: 'Essayez cette teinte.', es: 'Prueba este tono.',
-    pt: 'Experimente este tom.', de: 'Probieren Sie diesen Farbton.' };
+  const names = {
+    en: 'Try this shade.', fr: 'Essayez cette teinte.', es: 'Prueba este tono.',
+    pt: 'Experimente este tom.', de: 'Probieren Sie diesen Farbton.',
+    it: 'Prova questa tonalità.', sv: 'Prova den här nyansen.', pl: 'Wypróbuj ten odcień.',
+    tr: 'Bu tonu deneyin.', ar: 'جرّب هذه الدرجة.',
+  };
   const host = guideHttp({ now: () => new Date(), timeoutMs: 50, admission: { async reserve() { return { accepted: true }; } },
     provider: { generate(request) {
       calls.push(request);
@@ -60,7 +64,7 @@ test('anonymous Guide keeps local mode offline and carries explicit context acro
         assert.deepEqual(recovered.palette, JSON.parse(before!).palette);
       }
     }
-    assert.equal(calls.length, 10);
+    assert.equal(calls.length, locales.length * 2);
     assert.doesNotMatch(JSON.stringify(calls), /Private collection title|swatch-1/);
     await page.goto(origin + '/en/color-guide');
     await page.locator('#guide-mode').selectOption('hosted');
@@ -71,6 +75,6 @@ test('anonymous Guide keeps local mode offline and carries explicit context acro
     await page.locator('#guide-mode').selectOption('local');
     await page.locator('#guide-submit').click();
     await page.getByText('Try this palette as a starting point.').waitFor();
-    assert.equal(calls.length, 11);
+    assert.equal(calls.length, locales.length * 2 + 1);
   }));
 });

@@ -3,6 +3,7 @@ import type { CatalogSeed } from './seed.js';
 
 type Shape = Pick<Gradient, 'type' | 'angle' | 'center'>;
 type Copy = readonly [title: string, summary: string];
+type LocalizedCopy = readonly [Copy, Copy, Copy, Copy, Copy, Copy, Copy, Copy, Copy, Copy];
 type GradientSeed = Extract<CatalogSeed, { kind: 'gradient' }>;
 
 const linear = (angle: number): Shape => ({ type: 'linear', angle });
@@ -10,12 +11,15 @@ const radial = (x: number, y: number): Shape => ({ type: 'radial', center: [x, y
 const conic = (angle: number, center: Gradient['center'] = [0.5, 0.5]): Shape => ({ type: 'conic', angle, center });
 
 function gradient(id: number, slug: string, shape: Shape, colors: readonly string[],
-  [en, fr, es, pt, de]: readonly [Copy, Copy, Copy, Copy, Copy], positions?: readonly number[]): GradientSeed {
+  [en, fr, es, pt, de, it, sv, pl, tr, ar]: LocalizedCopy, positions?: readonly number[]): GradientSeed {
   const translation = ([title, summary]: Copy) => ({ title, summary });
   return {
     itemId: '4e69a174-a608-4954-94c6-' + String(id).padStart(12, '0'), kind: 'gradient', slug, revision: 1, featuredRank: id,
     ...shape, stops: colors.map((hex, index) => ({ hex, position: positions?.[index] ?? index / (colors.length - 1) })), attribution: 'Color Kitchen',
-    translations: { en: translation(en), fr: translation(fr), es: translation(es), pt: translation(pt), de: translation(de) },
+    translations: {
+      en: translation(en), fr: translation(fr), es: translation(es), pt: translation(pt), de: translation(de),
+      it: translation(it), sv: translation(sv), pl: translation(pl), tr: translation(tr), ar: translation(ar),
+    },
   };
 }
 
@@ -26,6 +30,11 @@ export const baseGradients: readonly GradientSeed[] = [
     ['De melocotón a mora', 'Un melocotón cálido pasa por rosa hasta llegar a mora oscura.'],
     ['Do pêssego à amora', 'Um tom quente de pêssego passa pelo rosa e chega à amora escura.'],
     ['Von Pfirsich zu Maulbeere', 'Warmes Pfirsich geht über Rosa in dunkle Maulbeere über.'],
+    ['Da pesca a gelso', 'Un punto luce pesca caldo sfuma attraverso il rosa fino al gelso scuro.'],
+    ['Från persika till mullbär', 'En varm persikoton tonar via rosa över i djupt mullbär.'],
+    ['Od brzoskwini do morwy', 'Ciepły akcent brzoskwini przechodzi przez róż w głęboką morwę.'],
+    ['Şeftaliden Duta', 'Sıcak bir şeftali vurgusu gül tonundan geçerek derin dut rengine dönüşür.'],
+    ['من الخوخ إلى التوت', 'إشراقة خوخية دافئة تتلاشى عبر الوردي إلى التوتي العميق.'],
   ], [0, 0.42, 1]),
   gradient(2, 'mint-center', radial(0.4, 0.38), ['#E1F8D8', '#85CEAE', '#20635E'], [
     ['Mint Center', 'A pale mint glow spreads out to a dark teal edge.'],
@@ -33,6 +42,11 @@ export const baseGradients: readonly GradientSeed[] = [
     ['Centro de menta', 'Un centro de menta clara se extiende hasta un borde verde azulado oscuro.'],
     ['Centro de menta', 'Um brilho de menta clara vai até à borda verde-azulada escura.'],
     ['Minzgrüner Mittelpunkt', 'Helles Minzgrün breitet sich bis zu einem dunklen Petrolrand aus.'],
+    ['Centro menta', 'Un bagliore menta pallido si espande fino a un bordo ottanio scuro.'],
+    ['Myntacenter', 'Ett ljusgrönt myntasken sprider sig ut mot en mörkt blågrön kant.'],
+    ['Miętowy środek', 'Jasna miętowa poświata rozchodzi się ku ciemnej morskiej krawędzi.'],
+    ['Nane Merkezi', 'Soluk nane ışıltısı koyu petrol kenarına doğru yayılır.'],
+    ['مركز النعناع', 'وهج نعناعي فاتح ينتشر نحو حافة بترولية داكنة.'],
   ], [0, 0.52, 1]),
   gradient(3, 'coral-and-amber-wheel', conic(35), ['#CB4748', '#F67D5E', '#F5BC58', '#F08E68', '#CB4748'], [
     ['Coral and Amber Wheel', 'Coral and amber circle back to red in a continuous loop.'],
@@ -40,6 +54,11 @@ export const baseGradients: readonly GradientSeed[] = [
     ['Rueda coral y ámbar', 'El coral y el ámbar vuelven al rojo en un ciclo continuo.'],
     ['Roda coral e âmbar', 'O coral e o âmbar voltam ao vermelho num ciclo contínuo.'],
     ['Rad aus Koralle und Bernstein', 'Koralle und Bernstein gehen im Kreis wieder in Rot über.'],
+    ['Ruota corallo e ambra', 'Corallo e ambra ruotano fino a tornare al rosso in un cerchio continuo.'],
+    ['Korall- och bärnstenshjul', 'Korall och bärnsten löper i cirkel tillbaka till rött.'],
+    ['Koło koralu i bursztynu', 'Koral i bursztyn zataczają płynny krąg z powrotem do czerwieni.'],
+    ['Mercan ve Kehribar Çarkı', 'Mercan ve kehribar kesintisiz bir döngüyle tekrar kırmızıya döner.'],
+    ['عجلة المرجان والعنبر', 'المرجاني والعنبري يدوران عائدين إلى الأحمر في حلقة متصلة.'],
   ]),
   gradient(4, 'slate-to-glacier', linear(140), ['#263F56', '#5288A4', '#93C5DA', '#E0F4FA'], [
     ['Slate to Glacier', 'Deep blue slate lightens into glacial blue and icy white.'],
@@ -47,6 +66,11 @@ export const baseGradients: readonly GradientSeed[] = [
     ['De pizarra a glaciar', 'El azul pizarra se aclara hacia azul glaciar y blanco hielo.'],
     ['Da ardósia ao glaciar', 'O azul-ardósia clareia em azul glaciar e branco-gelo.'],
     ['Von Schiefer zu Gletscherblau', 'Tiefes Schieferblau geht in Gletscherblau und Eisweiß über.'],
+    ['Da ardesia a ghiacciaio', 'Il blu ardesia profondo si schiarisce in blu glaciale e bianco ghiaccio.'],
+    ['Från skiffer till glaciär', 'Djupt skifferblått ljusnar till glaciärblått och isvitt.'],
+    ['Od łupku do lodowca', 'Głęboki niebieski łupek rozjaśnia się w błękit lodowca i lodową biel.'],
+    ['Arduvazdan Buzula', 'Derin arduvaz mavisi buzul mavisine ve buz beyazına doğru açılır.'],
+    ['من الأردواز إلى الجليد', 'أزرق الأردواز العميق يتفتح نحو الأزرق الجليدي والأبيض الثلجي.'],
   ]),
   gradient(5, 'amber-lantern', radial(0.46, 0.33), ['#FFF0AB', '#E9A63C', '#A15031', '#46251E'], [
     ['Amber Lantern', 'A golden center fades outward through amber, burnt orange, and brown.'],
@@ -54,6 +78,11 @@ export const baseGradients: readonly GradientSeed[] = [
     ['Farol ámbar', 'Un centro dorado se difumina en ámbar, naranja tostado y marrón.'],
     ['Lanterna âmbar', 'Um centro dourado desvanece em âmbar, laranja queimado e castanho.'],
     ['Bernsteinlaterne', 'Eine goldene Mitte verblasst über Bernstein und Rostorange zu Braun.'],
+    ['Lanterna d’ambra', 'Un centro dorato sfuma verso l’esterno in ambra, arancio bruciato e marrone.'],
+    ['Bärnstenslykta', 'En gyllene mitt tonar utåt genom bärnsten, bränd orange och brunt.'],
+    ['Bursztynowa latarnia', 'Złoty środek przechodzi na zewnątrz przez bursztyn i palony pomarańcz w brąz.'],
+    ['Kehribar Feneri', 'Altın renkli merkez dışa doğru kehribar, yanık turuncu ve kahverengiye dağılır.'],
+    ['فانوس العنبر', 'مركز ذهبي يتلاشى نحو الخارج عبر العنبر والبرتقالي المحروق والبني.'],
   ], [0, 0.29, 0.67, 1]),
   gradient(6, 'teal-and-iris-ring', conic(120), ['#137B83', '#44B7B3', '#5178BC', '#7153A7', '#137B83'], [
     ['Teal and Iris Ring', 'Clear teal wraps through blue and iris violet.'],
@@ -61,6 +90,11 @@ export const baseGradients: readonly GradientSeed[] = [
     ['Anillo de turquesa e iris', 'El turquesa gira hacia el azul y el violeta iris.'],
     ['Anel turquesa e íris', 'O turquesa dá lugar ao azul e ao violeta-íris ao longo do anel.'],
     ['Ring aus Petrol und Iris', 'Klares Petrol geht im Kreis über Blau in Irisviolett über.'],
+    ['Anello ottanio e iris', 'Ottanio limpido gira attraverso il blu fino al viola iris.'],
+    ['Blågrön och irisring', 'Klart blågrönt sveper genom blått och irisviolett.'],
+    ['Pierścień morski i irys', 'Czysta barwa morska przechodzi w kręgu przez błękit w fiolet irysa.'],
+    ['Petrol ve Süsen Halkası', 'Berrak petrol mavisi, mavi ve süsen moru boyunca döner.'],
+    ['حلقة البترولي والسوسن', 'بترولي نقي يلتف عبر الأزرق وبنفسجي السوسن.'],
   ]),
   gradient(7, 'oat-to-cocoa', linear(90), ['#F8EAD0', '#B99C7D', '#674537'], [
     ['Oat to Cocoa', 'Light oat beige warms through tan into cocoa brown.'],
@@ -68,6 +102,11 @@ export const baseGradients: readonly GradientSeed[] = [
     ['De avena a cacao', 'El beige avena pasa por tostado hasta marrón cacao.'],
     ['Da aveia ao cacau', 'O bege-aveia passa por um tom tostado até ao castanho-cacau.'],
     ['Von Hafer zu Kakao', 'Helles Haferbeige wird über Lohbraun zu Kakaobraun.'],
+    ['Da avena a cacao', 'Beige avena chiaro si scalda passando dal cuoio al marrone cacao.'],
+    ['Från havre till kakao', 'Ljust havrebeige värms upp via sandbrunt till kakaobrunt.'],
+    ['Od owsa do kakao', 'Jasny beż owsiany ociepla się przez jasny brąz do koloru kakao.'],
+    ['Yulaftan Kakaoya', 'Açık yulaf beji taba tonundan geçerek kakao kahvesine ısınır.'],
+    ['من الشوفان إلى الكاكاو', 'بيج الشوفان الفاتح يزداد دفئًا عبر الأسمر الفاتح إلى بني الكاكاو.'],
   ]),
   gradient(8, 'lilac-halo', radial(0.52, 0.42), ['#F7EFFF', '#D3BEE9', '#886BBA'], [
     ['Lilac Halo', 'A near-white lilac center softens into dusty violet.'],
@@ -75,6 +114,11 @@ export const baseGradients: readonly GradientSeed[] = [
     ['Halo lila', 'Un centro lila casi blanco se funde en violeta apagado.'],
     ['Halo lilás', 'Um centro lilás quase branco funde-se com violeta suave.'],
     ['Fliederhalo', 'Eine fast weiße Fliedermitte geht in gedämpftes Violett über.'],
+    ['Alone lilla', 'Un centro lilla quasi bianco sfuma in un viola polveroso.'],
+    ['Syrengloria', 'En nästan vit syrenmitt mjuknar mot dämpad violett.'],
+    ['Liliowa poświata', 'Prawie biały liliowy środek łagodnie przechodzi w przygaszony fiolet.'],
+    ['Leylak Halesi', 'Beyaza yakın leylak merkezi tozlu mora doğru yumuşar.'],
+    ['هالة الليلك', 'مركز ليلكي قريب من الأبيض يلين نحو البنفسجي الهادئ.'],
   ]),
   gradient(9, 'rose-and-plum-orbit', conic(65), ['#49243E', '#9D4671', '#E68EAA', '#B96685', '#49243E'], [
     ['Rose and Plum Orbit', 'Rose pink orbits a sweep of deep plum and mauve.'],
@@ -82,6 +126,11 @@ export const baseGradients: readonly GradientSeed[] = [
     ['Órbita de rosa y ciruela', 'El rosa recorre un arco de ciruela oscura y malva.'],
     ['Órbita de rosa e ameixa', 'O rosa percorre um arco de ameixa escura e malva.'],
     ['Orbit aus Rosa und Pflaume', 'Rosa umläuft einen Bogen aus dunkler Pflaume und Malve.'],
+    ['Orbita rosa e prugna', 'Il rosa percorre un arco di prugna intensa e malva.'],
+    ['Ros- och plommonbana', 'Rosrosa kretsar kring ett svep av djupt plommon och malva.'],
+    ['Orbita różu i śliwki', 'Róż zatacza łuk wokół głębokiej śliwki i fiołkowego różu.'],
+    ['Gül ve Erik Yörüngesi', 'Gül pembesi koyu erik ve leylak yayı etrafında döner.'],
+    ['مدار الورد والبرقوق', 'وردي ناعم يدور حول قوس من البرقوق العميق والبنفسجي الهادئ.'],
   ]),
   gradient(10, 'olive-to-lemon', linear(55), ['#435137', '#83A362', '#DFDE77', '#FFF0A6'], [
     ['Olive to Lemon', 'Dark olive lifts through leaf green into lemon yellow.'],
@@ -89,6 +138,11 @@ export const baseGradients: readonly GradientSeed[] = [
     ['De oliva a limón', 'El oliva oscuro pasa por verde hoja hasta amarillo limón.'],
     ['Da oliva ao limão', 'A oliva escura passa pelo verde-folha até ao amarelo-limão.'],
     ['Von Oliv zu Zitronengelb', 'Dunkles Oliv geht über Blattgrün in Zitronengelb über.'],
+    ['Da oliva a limone', 'L’oliva scura sale attraverso il verde foglia fino al giallo limone.'],
+    ['Från oliv till citron', 'Mörk oliv ljusnar genom bladgrönt till citrongult.'],
+    ['Od oliwki do cytryny', 'Ciemna oliwka rozjaśnia się przez zieleń liści do cytrynowej żółci.'],
+    ['Zeytinden Limona', 'Koyu zeytin yeşili yaprak yeşilinden geçerek limon sarısına açılır.'],
+    ['من الزيتوني إلى الليمون', 'زيتوني داكن يرتفع عبر أخضر الأوراق إلى أصفر الليمون.'],
   ]),
   gradient(11, 'ember-center', radial(0.58, 0.55), ['#FFBB76', '#D15E48', '#782E37', '#322032'], [
     ['Ember Center', 'An orange ember fades through brick red into an aubergine shadow.'],
@@ -96,6 +150,11 @@ export const baseGradients: readonly GradientSeed[] = [
     ['Centro de brasa', 'Una brasa naranja pasa por rojo ladrillo hasta berenjena oscura.'],
     ['Centro de brasa', 'Uma brasa laranja passa pelo vermelho-tijolo até ao tom beringela escuro.'],
     ['Glutkern', 'Eine orange Glut verblasst über Ziegelrot zu dunkler Aubergine.'],
+    ['Cuore di brace', 'Una brace arancione sfuma nel rosso mattone fino a un’ombra melanzana.'],
+    ['Glödkärna', 'En orange glöd tonar via tegelrött ut i mörk aubergineskugga.'],
+    ['Środek żaru', 'Pomarańczowy żar przechodzi przez ceglaną czerwień w cień bakłażana.'],
+    ['Kor Merkezi', 'Turuncu bir kor tuğla kırmızısından geçerek patlıcan gölgesine söner.'],
+    ['قلب الجمر', 'جمرة برتقالية تتلاشى عبر الأحمر الطوبي إلى ظل باذنجاني داكن.'],
   ]),
   gradient(12, 'indigo-tide-wheel', conic(160), ['#1C2E6E', '#4452A0', '#457FB2', '#59AEB6', '#1C2E6E'], [
     ['Indigo Tide Wheel', 'Indigo, soft blue, and tidal turquoise make a cool loop.'],
@@ -103,6 +162,11 @@ export const baseGradients: readonly GradientSeed[] = [
     ['Rueda de marea índigo', 'Índigo, azul suave y turquesa marino forman un ciclo fresco.'],
     ['Roda de maré índigo', 'Índigo, azul suave e turquesa marinho formam um ciclo fresco.'],
     ['Indigoblaues Gezeitenrad', 'Indigo, sanftes Blau und Meerestürkis bilden einen kühlen Kreis.'],
+    ['Ruota marea indaco', 'Indaco, blu tenue e turchese marino formano un cerchio fresco.'],
+    ['Indigoblått tidvattenhjul', 'Indigo, mjukt blått och havsturkost skapar en sval cirkel.'],
+    ['Koło przypływu indygo', 'Indygo, miękki błękit i morski turkus tworzą chłodną pętlę.'],
+    ['Çivit Gelgit Çarkı', 'Çivit, yumuşak mavi ve deniz turkuazı serin bir döngü oluşturur.'],
+    ['عجلة المد النيلي', 'نيلي وأزرق ناعم وفيروزي بحري تشكل دورة لونية باردة.'],
   ]),
   gradient(13, 'coral-to-cobalt', linear(110), ['#F37B67', '#C46D93', '#7C63BC', '#2D51AE'], [
     ['Coral to Cobalt', 'Salmon coral shifts through mauve and violet to cobalt blue.'],
@@ -110,6 +174,11 @@ export const baseGradients: readonly GradientSeed[] = [
     ['De coral a cobalto', 'El coral salmón pasa por malva y violeta hasta azul cobalto.'],
     ['Do coral ao cobalto', 'O coral salmão passa pelo malva e violeta até ao azul-cobalto.'],
     ['Von Koralle zu Kobalt', 'Lachskoralle geht über Malve und Violett in Kobaltblau über.'],
+    ['Da corallo a cobalto', 'Corallo salmone attraversa malva e viola fino al blu cobalto.'],
+    ['Från korall till kobolt', 'Laxkorall skiftar genom malva och violett till koboltblått.'],
+    ['Od koralu do kobaltu', 'Łososiowy koral przechodzi przez malwę i fiolet w błękit kobaltu.'],
+    ['Mercandan Kobalta', 'Somon mercan, leylak ve mordan geçerek kobalt mavisine dönüşür.'],
+    ['من المرجان إلى الكوبالت', 'مرجاني سلموني يتحول عبر البنفسجي الهادئ والأرجواني إلى أزرق الكوبالت.'],
   ]),
   gradient(14, 'apricot-cream-glow', radial(0.34, 0.3), ['#FFF5DE', '#F4C7A5', '#CD896D'], [
     ['Apricot Cream Glow', 'A cream highlight gently fades to peach and apricot.'],
@@ -117,6 +186,11 @@ export const baseGradients: readonly GradientSeed[] = [
     ['Resplandor de crema de albaricoque', 'Un centro crema se difumina en melocotón y albaricoque.'],
     ['Brilho de creme de damasco', 'Um centro creme desvanece em pêssego e damasco.'],
     ['Aprikosencreme-Glanz', 'Eine cremefarbene Mitte verblasst zu Pfirsich und Aprikose.'],
+    ['Bagliore crema albicocca', 'Un punto luce crema sfuma dolcemente in pesca e albicocca.'],
+    ['Aprikoskrämsken', 'En gräddvit högdager tonar mjukt till persika och aprikos.'],
+    ['Blask kremu morelowego', 'Kremowe rozjaśnienie łagodnie przechodzi w brzoskwinię i morelę.'],
+    ['Kayısı Kremi Işıltısı', 'Krem rengi parlaklık nazikçe şeftali ve kayısıya geçer.'],
+    ['وهج كريمة المشمش', 'بؤرة كريمية تتلاشى بنعومة نحو الخوخي والمشمشي.'],
   ]),
   gradient(15, 'copper-and-moss-loop', conic(15, [0.48, 0.55]), ['#754B38', '#BE815B', '#B7A277', '#5E7153', '#754B38'], [
     ['Copper and Moss Loop', 'Copper, sand, and moss green form a muted earth-toned circle.'],
@@ -124,6 +198,11 @@ export const baseGradients: readonly GradientSeed[] = [
     ['Bucle de cobre y musgo', 'Cobre, arena y verde musgo forman un círculo de tonos terrosos.'],
     ['Ciclo de cobre e musgo', 'Cobre, areia e verde-musgo formam um círculo em tons terrosos.'],
     ['Kreis aus Kupfer und Moos', 'Kupfer, Sand und Moosgrün bilden einen Kreis in Erdtönen.'],
+    ['Cerchio rame e muschio', 'Rame, sabbia e verde muschio formano un cerchio in toni terrosi.'],
+    ['Koppar- och mosscirkel', 'Koppar, sand och mossgrönt bildar en dämpad jordnära cirkel.'],
+    ['Pętla miedzi i mchu', 'Miedź, piasek i zieleń mchu tworzą stonowany krąg w barwach ziemi.'],
+    ['Bakır ve Yosun Döngüsü', 'Bakır, kum ve yosun yeşili yumuşak toprak tonlu bir çember oluşturur.'],
+    ['حلقة النحاس والطحلب', 'النحاس والرمل وأخضر الطحلب تشكّل دائرة متناغمة بدرجات ترابية هادئة.'],
   ]),
   gradient(16, 'deep-plum-fade', linear(155), ['#21192D', '#53354E', '#82536B'], [
     ['Deep Plum Fade', 'Near-black purple fades into plum and dusky mauve.'],
@@ -131,6 +210,11 @@ export const baseGradients: readonly GradientSeed[] = [
     ['Fundido de ciruela oscura', 'El violeta casi negro se funde en ciruela y malva apagado.'],
     ['Degradê de ameixa escura', 'O violeta quase preto desvanece em ameixa e malva suave.'],
     ['Dunkler Pflaumenverlauf', 'Fast schwarzes Violett verblasst zu Pflaume und mattem Malve.'],
+    ['Sfumatura prugna scura', 'Un viola quasi nero sfuma in prugna e malva polveroso.'],
+    ['Djup plommontoning', 'Nästan svart lila tonar över i plommon och skymningsmalva.'],
+    ['Przejście ciemnej śliwki', 'Prawie czarny fiolet przechodzi w śliwkę i przygaszony fiołek.'],
+    ['Derin Erik Geçişi', 'Siyaha yakın mor, erik ve buğulu leylak tonlarına açılır.'],
+    ['تلاشي البرقوق العميق', 'بنفسجي قريب من الأسود يتلاشى نحو البرقوقي والبنفسجي الهادئ.'],
   ]),
   gradient(17, 'sea-glass-pool', radial(0.55, 0.3), ['#D5F1E7', '#85D2C5', '#349BA6', '#205B76'], [
     ['Sea Glass Pool', 'Pale sea glass deepens toward a blue lagoon edge.'],
@@ -138,6 +222,11 @@ export const baseGradients: readonly GradientSeed[] = [
     ['Laguna de vidrio marino', 'El vidrio marino pálido se oscurece hacia un borde azul laguna.'],
     ['Lagoa de vidro marinho', 'O vidro marinho claro escurece até à borda azul da lagoa.'],
     ['Meerglasbecken', 'Helles Meerglas wird zum Rand hin lagunenblau.'],
+    ['Vasca di vetro marino', 'Vetro marino chiaro si scurisce verso un bordo blu laguna.'],
+    ['Havglaspöl', 'Ljust havglas fördjupas mot en lagunblå kant.'],
+    ['Tafla morskiego szkła', 'Jasne morskie szkło ciemnieje ku błękitnej krawędzi laguny.'],
+    ['Deniz Camı Havuzu', 'Soluk deniz camı mavi lagün kenarına doğru derinleşir.'],
+    ['بركة زجاج البحر', 'لون زجاج البحر الفاتح يزداد عمقًا نحو حافة بحيرة زرقاء.'],
   ]),
   gradient(18, 'lemon-and-leaf-wheel', conic(90), ['#729848', '#B5C55E', '#EAE079', '#9CC365', '#729848'], [
     ['Lemon and Leaf Wheel', 'Lemon yellow and leaf greens turn through fresh chartreuse.'],
@@ -145,6 +234,11 @@ export const baseGradients: readonly GradientSeed[] = [
     ['Rueda de limón y hojas', 'El amarillo limón y los verdes hoja giran a través del chartreuse.'],
     ['Roda de limão e folha', 'Amarelo-limão e verdes de folhas giram por um tom verde-amarelado.'],
     ['Zitronen- und Blattrad', 'Zitronengelb und Blattgrün gehen im Kreis über frisches Gelbgrün.'],
+    ['Ruota limone e foglia', 'Giallo limone e verdi foglia ruotano attraverso un chartreuse fresco.'],
+    ['Citron- och bladhjul', 'Citrongult och bladgrönt roterar via frisk chartreuse.'],
+    ['Koło cytryny i liści', 'Cytrynowa żółć i zieleń liści krążą przez świeżą żółtozieleń.'],
+    ['Limon ve Yaprak Çarkı', 'Limon sarısı ve yaprak yeşilleri taze fıstık tonundan geçerek döner.'],
+    ['عجلة الليمون والأوراق', 'أصفر الليمون وأخضر الأوراق يدوران عبر أخضر مصفر منعش.'],
   ]),
   gradient(19, 'cloud-to-denim', linear(175), ['#EDF1F2', '#ADC0D3', '#5D7899', '#2F486B'], [
     ['Cloud to Denim', 'Cloud white falls through blue-gray into deep denim.'],
@@ -152,6 +246,11 @@ export const baseGradients: readonly GradientSeed[] = [
     ['De nube a mezclilla', 'El blanco nube pasa por gris azulado hasta el azul vaquero oscuro.'],
     ['Da nuvem ao jeans', 'O branco-nuvem passa pelo cinza-azulado até ao azul-jeans escuro.'],
     ['Von Wolke zu Denim', 'Wolkenweiß geht über Blaugrau in tiefes Denimblau über.'],
+    ['Da nuvola a denim', 'Bianco nuvola scende attraverso il grigio-blu fino al denim intenso.'],
+    ['Från moln till denim', 'Molnvitt faller via blågrått in i djupt denimblått.'],
+    ['Od chmury do denimu', 'Biel chmur przechodzi przez niebieskoszary w głęboki odcień dżinsu.'],
+    ['Buluttan Kot Mavisine', 'Bulut beyazı mavimsi griden geçerek koyu kot mavisine iner.'],
+    ['من السحاب إلى الجينز', 'أبيض السحاب يهبط عبر الرمادي المزرق إلى أزرق الجينز العميق.'],
   ]),
   gradient(20, 'soft-rose-spotlight', radial(0.45, 0.45), ['#FFF1E7', '#E8B1B9', '#BD7B91'], [
     ['Soft Rose Spotlight', 'A near-white blush opens into antique rose.'],
@@ -159,6 +258,11 @@ export const baseGradients: readonly GradientSeed[] = [
     ['Foco de rosa suave', 'Un rosa casi blanco se abre hacia el rosa antiguo.'],
     ['Foco de rosa suave', 'Um rosa quase branco abre-se para um rosa antigo.'],
     ['Sanfter Rosaschein', 'Fast weißes Rosa öffnet sich zu Altrosa.'],
+    ['Riflettore rosa tenue', 'Un rosa chiarissimo si apre verso un rosa antico.'],
+    ['Mjukt rosenljus', 'En nästan vit puderrosa mitt öppnar sig mot gammelrosa.'],
+    ['Miękki blask różu', 'Prawie biały rumieniec otwiera się w antyczny róż.'],
+    ['Yumuşak Gül Işığı', 'Beyaza yakın pudra merkezi antik gül tonuna açılır.'],
+    ['إضاءة وردية ناعمة', 'بؤرة وردية قريبة من الأبيض تتفتح نحو الوردي العتيق.'],
   ]),
   gradient(21, 'fuchsia-and-orange-twist', conic(210), ['#A52275', '#E74A8E', '#FA7950', '#E99C43', '#A52275'], [
     ['Fuchsia and Orange Twist', 'Fuchsia and orange turn around a coral transition.'],
@@ -166,6 +270,11 @@ export const baseGradients: readonly GradientSeed[] = [
     ['Giro fucsia y naranja', 'Fucsia y naranja giran con una transición coral.'],
     ['Giro fúcsia e laranja', 'Fúcsia e laranja giram com uma transição coral.'],
     ['Wirbel aus Fuchsie und Orange', 'Fuchsie und Orange drehen sich über einen korallenfarbenen Übergang.'],
+    ['Vortice fucsia e arancio', 'Fucsia e arancione ruotano attorno a una transizione corallo.'],
+    ['Fuchsia- och orangesnurr', 'Fuchsia och orange vrider sig kring en korallövergång.'],
+    ['Spirala fuksji i pomarańczu', 'Fuksja i pomarańcz wirują wokół koralowego przejścia.'],
+    ['Fuşya ve Turuncu Sarmalı', 'Fuşya ve turuncu mercan bir geçiş etrafında döner.'],
+    ['دوامة الفوشيا والبرتقالي', 'الفوشيا والبرتقالي يدوران حول انتقال مرجاني حيوي.'],
   ]),
   gradient(22, 'bronze-to-rust', linear(115), ['#4E3729', '#A37147', '#C98254', '#943E35'], [
     ['Bronze to Rust', 'Weathered bronze and copper slide into dark rust red.'],
@@ -173,6 +282,11 @@ export const baseGradients: readonly GradientSeed[] = [
     ['De bronce a óxido', 'Bronce envejecido y cobre se deslizan hacia un rojo óxido oscuro.'],
     ['Do bronze à ferrugem', 'Bronze envelhecido e cobre deslizam para um vermelho-ferrugem escuro.'],
     ['Von Bronze zu Rost', 'Patinierte Bronze und Kupfer gehen in dunkles Rostrot über.'],
+    ['Da bronzo a ruggine', 'Bronzo anticato e rame scivolano in un rosso ruggine scuro.'],
+    ['Från brons till rost', 'Patinerad brons och koppar glider över i mörkt rostrött.'],
+    ['Od brązu do rdzy', 'Spłowiały brąz i miedź przechodzą w ciemną rdzawą czerwień.'],
+    ['Bronzdan Pasa', 'Eskitilmiş bronz ve bakır koyu pas kırmızısına kayar.'],
+    ['من البرونز إلى الصدأ', 'برونز معتّق ونحاس ينسابان نحو أحمر الصدأ الداكن.'],
   ], [0, 0.34, 0.62, 1]),
   gradient(23, 'slate-moonlight', radial(0.68, 0.27), ['#CADAE8', '#819BB0', '#435C73', '#202B43'], [
     ['Slate Moonlight', 'Cool moonlight falls away into slate and dark navy.'],
@@ -180,6 +294,11 @@ export const baseGradients: readonly GradientSeed[] = [
     ['Luz de luna sobre pizarra', 'La luz fría de luna se apaga en pizarra y azul marino oscuro.'],
     ['Luar sobre ardósia', 'O luar frio esvai-se na ardósia e no azul-marinho escuro.'],
     ['Mondlicht auf Schiefer', 'Kühles Mondlicht verblasst zu Schiefer und dunklem Marineblau.'],
+    ['Chiaro di luna ardesia', 'Un freddo chiaro di luna sfuma in ardesia e blu navy scuro.'],
+    ['Skiffermånsken', 'Svalt månsken avtar i skiffer och mörkt marinblått.'],
+    ['Księżycowy łupek', 'Chłodne światło księżyca gaśnie w łupku i ciemnym granacie.'],
+    ['Arduvaz Ay Işığı', 'Serin ay ışığı arduvaz ve koyu laciverte doğru dağılır.'],
+    ['ضوء القمر الأردوازي', 'ضوء قمر بارد يتلاشى نحو الأردواز والكحلي الداكن.'],
   ]),
   gradient(24, 'blueberry-and-lavender-ring', conic(42), ['#323F7D', '#5772B4', '#A691CD', '#7665AE', '#323F7D'], [
     ['Blueberry and Lavender Ring', 'Blueberry blue wraps around a soft lavender arc.'],
@@ -187,6 +306,11 @@ export const baseGradients: readonly GradientSeed[] = [
     ['Anillo de arándano y lavanda', 'El azul arándano rodea un arco de lavanda suave.'],
     ['Anel de mirtilo e lavanda', 'O azul-mirtilo envolve um arco de lavanda suave.'],
     ['Ring aus Blaubeere und Lavendel', 'Blaubeerblau umschließt einen sanften Lavendelbogen.'],
+    ['Anello mirtillo e lavanda', 'Blu mirtillo avvolge un morbido arco color lavanda.'],
+    ['Blåbärs- och lavendelring', 'Blåbärsblått omsluter en mjuk lavendelbåge.'],
+    ['Pierścień jagody i lawendy', 'Jagodowy błękit otacza miękki lawendowy łuk.'],
+    ['Yaban Mersini ve Lavanta Halkası', 'Yaban mersini mavisi yumuşak bir lavanta yayını sarar.'],
+    ['حلقة التوت الأزرق واللافندر', 'أزرق التوت يلتف حول قوس ناعم من اللافندر.'],
   ]),
   gradient(25, 'mint-to-pine', linear(165), ['#D5F3CE', '#87C3A3', '#437E66', '#24483D'], [
     ['Mint to Pine', 'Fresh mint deepens into fern and shaded pine green.'],
@@ -194,6 +318,11 @@ export const baseGradients: readonly GradientSeed[] = [
     ['De menta a pino', 'La menta fresca se oscurece hacia helecho y verde pino.'],
     ['Da menta ao pinheiro', 'A menta fresca escurece em feto e verde-pinheiro sombreado.'],
     ['Von Minze zu Kiefer', 'Frische Minze wird über Farn zu schattigem Kieferngrün.'],
+    ['Da menta a pino', 'Menta fresca si scurisce in felce e verde pino ombrato.'],
+    ['Från mynta till tall', 'Frisk mynta fördjupas till ormbunke och skuggigt tallgrönt.'],
+    ['Od mięty do sosny', 'Świeża mięta pogłębia się w zieleń paproci i cienistej sosny.'],
+    ['Naneden Çama', 'Taze nane eğrelti otundan geçerek gölgeli çam yeşiline koyulaşır.'],
+    ['من النعناع إلى الصنوبر', 'نعناع منعش يزداد عمقًا نحو السرخس وأخضر الصنوبر المظلل.'],
   ]),
   gradient(26, 'pale-sun', radial(0.41, 0.49), ['#FFF8BF', '#ECD68E'], [
     ['Pale Sun', 'Two quiet yellows form a soft, even glow.'],
@@ -201,6 +330,11 @@ export const baseGradients: readonly GradientSeed[] = [
     ['Sol pálido', 'Dos amarillos suaves forman un resplandor uniforme.'],
     ['Sol pálido', 'Dois amarelos suaves formam um brilho uniforme.'],
     ['Blasse Sonne', 'Zwei ruhige Gelbtöne bilden ein weiches, gleichmäßiges Leuchten.'],
+    ['Sole pallido', 'Due gialli pacati creano un bagliore morbido e uniforme.'],
+    ['Blek sol', 'Två lugna gula toner bildar ett mjukt och jämnt sken.'],
+    ['Blade słońce', 'Dwie spokojne żółcie tworzą miękką, równą poświatę.'],
+    ['Soluk Güneş', 'İki sakin sarı tonu yumuşak ve dengeli bir parıltı oluşturur.'],
+    ['شمس باهتة', 'درجتان هادئتان من الأصفر تشكلان وهجًا ناعمًا ومتجانسًا.'],
   ]),
   gradient(27, 'silver-and-charcoal-sweep', conic(100), ['#3D423F', '#7B8481', '#CCD0CA', '#929A96', '#3D423F'], [
     ['Silver and Charcoal Sweep', 'A gray sweep brightens to a brushed silver highlight.'],
@@ -208,6 +342,11 @@ export const baseGradients: readonly GradientSeed[] = [
     ['Barrido plata y carbón', 'Un arco gris se ilumina hasta un reflejo de plata cepillada.'],
     ['Arco de prata e carvão', 'Um arco cinzento clareia até um reflexo de prata escovada.'],
     ['Bogen aus Silber und Kohle', 'Ein grauer Bogen hellt sich zu gebürstetem Silber auf.'],
+    ['Arco argento e carbone', 'Un arco grigio si illumina fino a un riflesso argento spazzolato.'],
+    ['Silver- och kolsvep', 'Ett grått svep ljusnar mot en borstad silverglans.'],
+    ['Łuk srebra i węgla', 'Szary łuk rozjaśnia się do refleksu szczotkowanego srebra.'],
+    ['Gümüş ve Kömür Yayı', 'Gri bir geçiş fırçalanmış gümüş parıltısına kadar aydınlanır.'],
+    ['قوس الفضة والفحم', 'انحناءة رمادية تشرق تدريجيًا نحو بريق الفضة المصقولة.'],
   ]),
   gradient(28, 'peach-to-sky', linear(95), ['#FFD8BD', '#E7CDD9', '#BEDAF1'], [
     ['Peach to Sky', 'Soft peach passes through a cool blush into pale sky blue.'],
@@ -215,6 +354,11 @@ export const baseGradients: readonly GradientSeed[] = [
     ['De melocotón a cielo', 'El melocotón suave pasa por rosa frío hasta azul cielo pálido.'],
     ['Do pêssego ao céu', 'O pêssego suave passa por rosa frio até ao azul-céu claro.'],
     ['Von Pfirsich zu Himmelblau', 'Sanfter Pfirsich geht über kühles Rosa in blasses Himmelblau über.'],
+    ['Da pesca a cielo', 'Pesca tenue passa attraverso un rosa freddo fino all’azzurro cielo pallido.'],
+    ['Från persika till himmel', 'Mjuk persika går via svalt puderrosa över i blekt himmelsblått.'],
+    ['Od brzoskwini do nieba', 'Miękka brzoskwinia przechodzi przez chłodny róż w blady błękit nieba.'],
+    ['Şeftaliden Gökyüzüne', 'Yumuşak şeftali serin pembeden geçerek soluk gök mavisine açılır.'],
+    ['من الخوخ إلى السماء', 'خوخي ناعم يعبر خلال وردي بارد نحو أزرق سماوي فاتح.'],
   ]),
   gradient(29, 'pomegranate-glow', radial(0.56, 0.4), ['#F39287', '#CB4F68', '#722C4D', '#3A2138'], [
     ['Pomegranate Glow', 'A pink-red center falls away to wine and deep plum.'],
@@ -222,6 +366,11 @@ export const baseGradients: readonly GradientSeed[] = [
     ['Resplandor de granada', 'Un centro rojo rosado se difumina en vino y ciruela oscura.'],
     ['Brilho de romã', 'Um centro vermelho rosado desvanece em vinho e ameixa escura.'],
     ['Granatapfelglanz', 'Eine rosarote Mitte verblasst zu Weinrot und dunkler Pflaume.'],
+    ['Bagliore di melograno', 'Un centro rosso rosato sfuma in color vino e prugna profonda.'],
+    ['Granatäppelsken', 'En rosaröd mitt tonar bort mot vinrött och djupt plommon.'],
+    ['Blask granatu', 'Różowoczerwony środek przechodzi w kolor wina i głęboką śliwkę.'],
+    ['Nar Parıltısı', 'Pembemsi kırmızı merkez şarap ve derin erik tonlarına dağılır.'],
+    ['وهج الرمان', 'مركز أحمر وردي يتلاشى نحو العنابي والبرقوق الداكن.'],
   ]),
   gradient(30, 'tangerine-and-plum-spin', conic(225, [0.53, 0.48]), ['#502C4D', '#8F4A67', '#D96565', '#F6A457', '#502C4D'], [
     ['Tangerine and Plum Spin', 'Tangerine orange arcs through coral and ripened plum.'],
@@ -229,6 +378,11 @@ export const baseGradients: readonly GradientSeed[] = [
     ['Giro de mandarina y ciruela', 'El naranja mandarina dibuja un arco entre coral y ciruela madura.'],
     ['Giro de tangerina e ameixa', 'O laranja-tangerina desenha um arco através de coral e ameixa madura.'],
     ['Wirbel aus Mandarine und Pflaume', 'Mandarinenorange zieht einen Bogen durch Koralle und reife Pflaume.'],
+    ['Vortice mandarino e prugna', 'L’arancio mandarino disegna un arco tra corallo e prugna matura.'],
+    ['Mandarin- och plommonsnurr', 'Mandarinorange sveper i en båge genom korall och moget plommon.'],
+    ['Wir mandarynki i śliwki', 'Mandarynkowy pomarańcz zatacza łuk przez koral i dojrzałą śliwkę.'],
+    ['Mandalina ve Erik Dönüşü', 'Mandalina turuncusu mercan ve olgun erik boyunca bir yay çizer.'],
+    ['دوران اليوسفي والبرقوق', 'برتقالي اليوسفي يرسم قوسًا يمر بالمرجاني والبرقوق الناضج.'],
   ]),
   gradient(31, 'ink-to-periwinkle', linear(130), ['#182445', '#3D549A', '#777EC4', '#B2B9E3'], [
     ['Ink to Periwinkle', 'Blue ink fades through indigo into airy periwinkle.'],
@@ -236,6 +390,11 @@ export const baseGradients: readonly GradientSeed[] = [
     ['De tinta a azul violáceo', 'La tinta azul pasa por índigo hasta un azul violáceo claro.'],
     ['Da tinta ao azul-lilás', 'A tinta azul passa pelo índigo até a um azul-lilás claro.'],
     ['Von Tinte zu Immergrünblau', 'Blaue Tinte verblasst über Indigo zu hellem Immergrünblau.'],
+    ['Da inchiostro a pervinca', 'L’inchiostro blu sfuma attraverso l’indaco fino a un pervinca leggero.'],
+    ['Från bläck till vintergröna', 'Blått bläck tonar genom indigo över i luftig vintergröna.'],
+    ['Od atramentu do barwinka', 'Niebieski atrament przechodzi przez indygo w lekki odcień barwinka.'],
+    ['Mürekkepten Cezayir Menekşesine', 'Mavi mürekkep çivit tonundan geçerek ferah cezayir menekşesine açılır.'],
+    ['من الحبر إلى الأزرق البنفسجي', 'حبر أزرق يتلاشى عبر النيلي إلى أزرق بنفسجي خفيف.'],
   ]),
   gradient(32, 'warm-sand-focus', radial(0.6, 0.51), ['#FBF2DB', '#DCC39C', '#A98C6E'], [
     ['Warm Sand Focus', 'A chalky cream center softens outward to sandy tan.'],
@@ -243,6 +402,11 @@ export const baseGradients: readonly GradientSeed[] = [
     ['Foco de arena cálida', 'Un centro crema de tiza se funde hacia un tostado arenoso.'],
     ['Foco de areia quente', 'Um centro creme de giz funde-se com um tom de areia tostada.'],
     ['Warmer Sandschein', 'Eine kreidig-cremefarbene Mitte geht in sandiges Lohbraun über.'],
+    ['Focus sabbia calda', 'Un centro crema gessoso sfuma verso l’esterno in beige sabbia.'],
+    ['Varmt sandfokus', 'En kritig gräddmitt mjuknar utåt till sandigt ljusbrunt.'],
+    ['Ciepły piaskowy punkt', 'Kredowokremowy środek łagodnie przechodzi w piaskowy beż.'],
+    ['Sıcak Kum Odağı', 'Tebeşirimsi krem merkezi dışa doğru kumlu taba tonuna yumuşar.'],
+    ['بؤرة الرمل الدافئ', 'مركز كريمي طباشيري يلين نحو الخارج إلى الأسمر الرملي.'],
   ]),
   gradient(33, 'aqua-and-gold-circle', conic(145), ['#258E92', '#79BFAF', '#F0CF77', '#CAA96B', '#258E92'], [
     ['Aqua and Gold Circle', 'Aqua and gold meet around a soft green transition.'],
@@ -250,6 +414,11 @@ export const baseGradients: readonly GradientSeed[] = [
     ['Círculo aguamarina y oro', 'El aguamarina y el oro se unen con una transición verde suave.'],
     ['Círculo água-marinha e ouro', 'O azul-água e o ouro encontram-se numa transição verde suave.'],
     ['Kreis aus Aqua und Gold', 'Aqua und Gold treffen über einen weichen grünen Übergang zusammen.'],
+    ['Cerchio acqua e oro', 'Acqua e oro si incontrano attorno a una morbida transizione verde.'],
+    ['Aqua- och guldcirkel', 'Aqua och guld möts kring en mjuk grön övergång.'],
+    ['Krąg akwamaryny i złota', 'Akwamaryna i złoto spotykają się wokół miękkiego zielonego przejścia.'],
+    ['Su Yeşili ve Altın Çemberi', 'Su yeşili ve altın yumuşak bir yeşil geçiş etrafında buluşur.'],
+    ['دائرة الماء والذهب', 'الأزرق المائي والذهبي يلتقيان حول انتقال أخضر ناعم.'],
   ]),
   gradient(34, 'violet-to-raspberry', linear(75), ['#6954AC', '#9D538F', '#C6486B'], [
     ['Violet to Raspberry', 'True violet warms through orchid purple into raspberry red.'],
@@ -257,6 +426,11 @@ export const baseGradients: readonly GradientSeed[] = [
     ['De violeta a frambuesa', 'El violeta se calienta en orquídea hasta un rojo frambuesa.'],
     ['Do violeta à framboesa', 'O violeta aquece em orquídea até ao vermelho-framboesa.'],
     ['Von Violett zu Himbeere', 'Violett wird über Orchidee zu warmem Himbeerrot.'],
+    ['Da viola a lampone', 'Il viola puro si scalda attraverso l’orchidea fino al rosso lampone.'],
+    ['Från violett till hallon', 'Rent violett värms upp via orkidélila till hallonrött.'],
+    ['Od fioletu do maliny', 'Czysty fiolet ociepla się przez orchideę aż do malinowej czerwieni.'],
+    ['Mordan Ahududuya', 'Saf mor, orkide morundan geçerek ahududu kırmızısına ısınır.'],
+    ['من البنفسجي إلى التوت الأحمر', 'بنفسجي نقي يزداد دفئًا عبر الأوركيد نحو الأحمر التوتي.'],
   ]),
   gradient(35, 'frosted-teal', radial(0.31, 0.64), ['#E4F9F1', '#ABD6D1', '#5C999B', '#315F6B'], [
     ['Frosted Teal', 'Frosted mint at the center fades out to blue-green slate.'],
@@ -264,6 +438,11 @@ export const baseGradients: readonly GradientSeed[] = [
     ['Verde azulado escarchado', 'La menta escarchada del centro se funde en pizarra azul verdosa.'],
     ['Verde-azulado gelado', 'A menta gelada do centro desvanece em ardósia azul-esverdeada.'],
     ['Gefrostetes Petrol', 'Gefrostete Minze in der Mitte verblasst zu blaugrünem Schiefer.'],
+    ['Ottanio satinato', 'Menta ghiacciata al centro sfuma verso un’ardesia verde-blu.'],
+    ['Frostat blågrönt', 'Frostad mynta i mitten tonar ut i blågrön skiffer.'],
+    ['Mroźny morski', 'Oszroniona mięta w środku przechodzi w niebieskozielony łupek.'],
+    ['Buzlu Petrol', 'Merkezdeki buzlu nane mavi-yeşil arduvaza doğru dağılır.'],
+    ['بترولي صقيعي', 'نعناع ثلجي في المركز يتلاشى نحو أردواز أخضر مزرق.'],
   ]),
   gradient(36, 'pastel-sherbet-wheel', conic(20), ['#F0B9C7', '#F9D0A3', '#EAE6AD', '#BFE2CE', '#C1C9E8', '#F0B9C7'], [
     ['Pastel Sherbet Wheel', 'Pale pink, apricot, lemon, mint, and lilac form a soft color wheel.'],
@@ -271,5 +450,10 @@ export const baseGradients: readonly GradientSeed[] = [
     ['Rueda de sorbete pastel', 'Rosa pálido, albaricoque, limón, menta y lila forman una rueda suave.'],
     ['Roda sorvete pastel', 'Rosa claro, damasco, limão, menta e lilás formam uma roda suave.'],
     ['Sorbet-Farbrad', 'Blasses Rosa, Aprikose, Zitrone, Minze und Flieder bilden ein weiches Farbrad.'],
+    ['Ruota sorbetto pastello', 'Rosa tenue, albicocca, limone, menta e lilla formano una morbida ruota cromatica.'],
+    ['Pastellsorbethjul', 'Blekrosa, aprikos, citron, mynta och syren bildar ett mjukt färghjul.'],
+    ['Pastelowe koło sorbetowe', 'Blady róż, morela, cytryna, mięta i lila tworzą miękkie koło barw.'],
+    ['Pastel Şerbet Çarkı', 'Soluk pembe, kayısı, limon, nane ve leylak yumuşak bir renk çarkı oluşturur.'],
+    ['عجلة شربات الباستيل', 'وردي فاتح ومشمشي وليموني ونعناعي وليلكي تشكل عجلة ألوان ناعمة.'],
   ]),
 ];
