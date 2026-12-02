@@ -3,7 +3,7 @@ import { advertisingEligibility } from '../operations/consent.js';
 import { trustText } from './trust-text.js';
 import { localeDirection, locales, type Locale } from '../model/locales.js';
 import { topicPath, type DiscoveryTopic } from './discovery-topics.js';
-import { pageSeo, seoKeywords, seoLabels } from './seo-text.js';
+import { joinSeoKeywords, pageExtraKeywords, pageSeo, seoLabels } from './seo-text.js';
 import { createRoutes, exploreRoutes, helpRoutes, languageNames, screenTitle, webText, type Screen } from './strings.js';
 
 export function html(value: string) {
@@ -71,7 +71,8 @@ function searchHead(url: URL, locale: Locale, title: string, description: string
     { '@type': type, '@id': canonical + '#webpage', url: canonical, name: title, description, inLanguage: locale,
       isPartOf: { '@id': websiteId }, ...(breadcrumbs.length ? { breadcrumb: { '@id': canonical + '#breadcrumb' } } : {}) },
   ];
-  if (home) graph.push({ '@type': 'WebSite', '@id': websiteId, url: website, name: 'Color Kitchen', inLanguage: locales });
+  if (home) graph.push({ '@type': 'WebSite', '@id': websiteId, url: website, name: 'Color Kitchen',
+    alternateName: ['Colour Kitchen', 'Color-Kitchen'], inLanguage: locales });
   if (breadcrumbs.length) graph.push({
     '@type': 'BreadcrumbList', '@id': canonical + '#breadcrumb',
     itemListElement: breadcrumbs.map(({ name, path }, index) =>
@@ -159,7 +160,7 @@ export function homeScreen(locale: Locale) {
 
 export function renderShell(request: Request, options: Readonly<{
   locale: Locale; screen: Screen; title: string; content: string; slug?: string; topic?: DiscoveryTopic; index?: boolean;
-  status?: number; seoTitle?: string; description?: string; module?: string; adFrame?: URL; indexing?: boolean;
+  status?: number; seoTitle?: string; description?: string; keywords?: readonly string[]; module?: string; adFrame?: URL; indexing?: boolean;
   allowEmbedding?: boolean; googleTagId?: string;
 }>) {
   const { locale, screen, slug, topic, title, content, status = 200, module } = options;
@@ -203,7 +204,7 @@ export function renderShell(request: Request, options: Readonly<{
     <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
     <title>${html(fullTitle)}</title>
     <meta name="description" content="${html(description)}">
-    <meta name="keywords" itemprop="keywords" content="${html(seoKeywords(locale))}">
+    <meta name="keywords" itemprop="keywords" content="${html(joinSeoKeywords(locale, options.keywords ?? (!slug && !topic ? pageExtraKeywords(locale, screen) : undefined)))}">
     ${metadata}<link rel="stylesheet" href="/assets/kitchen.css">
     <script type="importmap">${importMap}</script><script type="module" src="/src/web/shell-client.js"></script>
     ${module ? '<script type="module" src="' + html(module) + '"></script>' : ''}

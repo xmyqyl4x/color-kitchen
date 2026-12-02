@@ -2,7 +2,7 @@ import { nearestPublishedColor, publicCatalogDetail, publicCatalogListing } from
 import { paletteMoods } from '../catalog/palette-moods.js';
 import type { CatalogEntry } from '../catalog/repository.js';
 import { atlasFamilies, catalogSearchHex } from '../catalog/search.js';
-import { toHex } from '../color/convert.js';
+import { toHex, toSrgbFallback } from '../color/convert.js';
 import { assertColor } from '../color/parse.js';
 import { gradientTypes, isGradientType } from '../gradient/gradient.js';
 import { catalogListOptions, type CatalogHttpDependencies } from '../http/public-catalog.js';
@@ -10,7 +10,7 @@ import type { Locale } from '../model/locales.js';
 import { publishedDiscoveryTopics, topicLabel, topicPath, topicSeo, type DiscoveryTopic } from './discovery-topics.js';
 import { discoveryText } from './discovery-text.js';
 import { hasDiscoveryFilters } from './seo-http.js';
-import { pageSeo, seoLabels } from './seo-text.js';
+import { colorDetailSeo, gradientDetailSeo, pageSeo, seoLabels } from './seo-text.js';
 import { html, pathFor } from './shell.js';
 import { screenTitle } from './strings.js';
 
@@ -52,9 +52,13 @@ export function discoveryPage(deps: CatalogHttpDependencies) {
       if (isColor) {
         const color = entry.payload.color;
         assertColor(color);
+        const hex = toHex(color).hex;
+        const [r, g, b] = toSrgbFallback(color).color.components.map(channel => Math.round(channel * 255));
+        const rgb = `rgb(${r}, ${g}, ${b})`;
         const aliases = Array.isArray(entry.payload.aliases) ? entry.payload.aliases.filter(value => typeof value === 'string') : [];
         const keyword = typeof entry.payload.keyword === 'string' ? [entry.payload.keyword, ...aliases] : [];
-        description = '<p class="atlas-hex"><code>' + html(toHex(color).hex) + '</code></p>' + (detail
+        description = '<p class="atlas-hex"><code>' + html(hex) + '</code>' +
+          (detail ? ' · <code>' + html(hex.slice(1)) + '</code> · <code>' + html(rgb) + '</code>' : '') + '</p>' + (detail
           ? '<p>' + html(entry.summary) + '</p>' +
             (keyword.length ? '<p>' + t('exact') + ' · ' + keyword.map(name => '<code>' + html(name) + '</code>').join(', ') + '</p>' : '') +
             provenance : '');
@@ -91,13 +95,29 @@ export function discoveryPage(deps: CatalogHttpDependencies) {
       if (!result) return null;
       const entry = result.entry;
       if (entry.slug !== slug) return new Response(null, { status: 308, headers: { Location: result.metadata.canonical, 'Cache-Control': 'no-store' } });
-      let term: string;
+      let seoTitle: string;
+      let description = entry.summary;
+      let keywords: readonly string[] | undefined;
       if (kind === 'color') {
         const color = entry.payload.color;
         assertColor(color);
-        term = toHex(color).hex;
-      } else term = seoLabels(locale)[kind];
-      return { title: entry.title, seoTitle: entry.title + ' · ' + term, description: entry.summary,
+        const hex = toHex(color).hex;
+        const [r, g, b] = toSrgbFallback(color).color.components.map(channel => Math.round(channel * 255));
+        const rgb = `rgb(${r}, ${g}, ${b})`;
+        const aliases = Array.isArray(entry.payload.aliases) ? entry.payload.aliases.filter(value => typeof value === 'string') : [];
+        const keyword = typeof entry.payload.keyword === 'string' ? entry.payload.keyword : entry.slug;
+        ({ seoTitle, description, keywords } = colorDetailSeo(locale, {
+          title: entry.title, slug: entry.slug, keyword, hex, rgb, aliases,
+        }));
+      } else if (kind === 'gradient') {
+        ({ seoTitle, description, keywords } = gradientDetailSeo(locale, {
+          title: entry.title, summary: entry.summary, type: typeof entry.payload.type === 'string' ? entry.payload.type : undefined,
+        }));
+      } else {
+        seoTitle = entry.title + ' · ' + seoLabels(locale)[kind];
+        keywords = [entry.title, `${entry.title} ${seoLabels(locale)[kind]}`];
+      }
+      return { title: entry.title, seoTitle, description, keywords,
         content: '<section class="studio" data-measurement="' + measurement + '"><h1>' + html(entry.title) + '</h1>' +
           '<ul class="collection-grid' + (sectionClass ? ' ' + sectionClass + '-detail' : '') + '">' + card(entry, true) + '</ul></section>', index: true, status: 200 };
     }
