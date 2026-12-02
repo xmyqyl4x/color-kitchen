@@ -70,16 +70,32 @@ function hueFamily(color: ColorValue) {
   return 'magenta';
 }
 
+const genericColorTerms = new Set([
+  'color', 'colour', 'coolor', 'couleur', 'cor', 'farbe', 'colore', 'farg', 'kolor', 'renk', 'rengi', 'لون',
+]);
+
+function stripColorWord(query: string) {
+  const parts = query.split(/\s+/).filter(token => token && !genericColorTerms.has(token));
+  return parts.length ? parts.join(' ') : '';
+}
+
 export function matchesCatalog(entry: Searchable, filters: NormalizedFilters, tags: CatalogTags = []) {
   if (filters.gradientType && (entry.kind !== 'gradient' || entry.payload.type !== filters.gradientType)) return false;
   if (filters.query && !filters.hex) {
     const aliases = Array.isArray(entry.payload.aliases) ? entry.payload.aliases : [];
     const names = [entry.title, entry.slug, entry.payload.family, entry.payload.keyword, ...aliases, ...tags.map(tag => tag.slug)];
-    const compact = entry.kind === 'color' ? compactColorName(filters.query) : '';
+    const stripped = entry.kind === 'color' ? stripColorWord(filters.query) : '';
+    const terms = stripped && stripped !== filters.query ? [filters.query, stripped] : [filters.query];
     if (!names.some(name => {
       if (typeof name !== 'string') return false;
       const text = fold(name, entry.locale);
-      return text.includes(filters.query) || Boolean(compact && compactColorName(text).includes(compact));
+      const compactText = entry.kind === 'color' ? compactColorName(text) : '';
+      return terms.some(term => {
+        if (text.includes(term)) return true;
+        if (entry.kind !== 'color') return false;
+        const compact = compactColorName(term);
+        return Boolean(compact && compactText.includes(compact));
+      });
     })) return false;
   }
   if (filters.mood && !tags.some(tag => tag.facet === 'mood' && tag.slug === filters.mood)) return false;

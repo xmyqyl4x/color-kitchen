@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { baseCatalog } from '../src/catalog/base-data.js';
+import { publicCatalogListing } from '../src/catalog/public.js';
 import { createInMemoryCatalogClient } from '../src/db/in-memory-catalog.js';
 import { locales, localeDirection, type Locale } from '../src/model/locales.js';
 import { webHttp } from '../src/web/http.js';
@@ -64,7 +65,8 @@ test('all ten locales expose complete SEO metadata, unique titles/descriptions, 
       const html = await res.text();
       assert.ok(html.includes(`<html lang="${locale}" dir="${expectedDir}">`), `Wrong html lang/dir on ${url}`);
       assert.ok(html.includes(`<link rel="canonical" href="${url}">`), `Missing canonical on ${url}`);
-      assert.ok(html.includes(`<meta name="keywords" itemprop="keywords" content="${expectedKeywords}">`), `Missing keywords on ${url}`);
+      const keywordsMeta = /<meta name="keywords" itemprop="keywords" content="([^"]+)">/.exec(html)?.[1];
+      assert.ok(keywordsMeta && keywordsMeta.includes(expectedKeywords), `Missing global keywords on ${url}`);
       assert.ok(html.includes(`<meta property="og:locale" content="${expectedOgLocales[locale]}">`), `Missing og:locale on ${url}`);
 
       const altOgCount = html.match(/<meta property="og:locale:alternate" content="[^"]+">/g)?.length ?? 0;
@@ -134,6 +136,103 @@ test('locale negotiation, canonical redirects, and noindex hygiene work across a
   }));
   assert.equal(invalidCookieRes.status, 302);
   assert.equal(invalidCookieRes.headers.get('location'), '/tr');
+});
+
+test('target search queries, color spelling variants, hexadecimal codes, and HTML/CSS gradient SEO work across all ten locales', async () => {
+  const origin = 'https://www.color-kitchen.com';
+  const client = createInMemoryCatalogClient();
+  const web = webHttp({
+    googleTagId: defaultGoogleTagId,
+    async withClient<T>(work: (db: typeof client) => Promise<T>) {
+      return work(client);
+    },
+  });
+
+  const fetchMeta = async (path: string) => {
+    const res = await web(new Request(origin + path));
+    assert.equal(res.status, 200, `Expected 200 for ${path}`);
+    const html = await res.text();
+    return {
+      html,
+      title: (/<title>([^<]+)<\/title>/.exec(html)?.[1] ?? '').toLowerCase(),
+      description: (/<meta name="description" content="([^"]+)">/.exec(html)?.[1] ?? '').toLowerCase(),
+      keywords: (/<meta name="keywords" itemprop="keywords" content="([^"]+)">/.exec(html)?.[1] ?? '').toLowerCase(),
+      jsonLd: JSON.parse(/<script type="application\/ld\+json">([^<]+)<\/script>/.exec(html)![1]!),
+    };
+  };
+
+  // Every locale supports brand query, varied color spellings, CSS/HTML gradients, hexadecimal color terms, and bare hex 00ff00
+  for (const locale of locales) {
+    const home = await fetchMeta(`/${locale}`);
+    assert.ok(home.keywords.includes('color kitchen'), `Missing color kitchen keyword on /${locale}`);
+    assert.ok(home.keywords.includes('colour kitchen'), `Missing colour kitchen keyword on /${locale}`);
+    for (const spelling of ['color', 'colour', 'coolor', 'couleur']) {
+      assert.ok(home.keywords.includes(spelling), `Missing spelling variant "${spelling}" on /${locale}`);
+    }
+    assert.ok(home.keywords.includes('css gradient generator'), `Missing css gradient generator keyword on /${locale}`);
+    assert.ok(home.keywords.includes('color hexadecimal'), `Missing color hexadecimal keyword on /${locale}`);
+    const websiteNode = home.jsonLd['@graph'].find((node: { '@type'?: string }) => node['@type'] === 'WebSite');
+    assert.ok(websiteNode, `Missing WebSite JSON-LD on /${locale}`);
+    assert.deepEqual(websiteNode.alternateName, ['Colour Kitchen', 'Color-Kitchen']);
+
+    const gradStudio = await fetchMeta(`/${locale}/gradient-studio`);
+    assert.ok(gradStudio.title.includes('css') && gradStudio.title.includes('html'), `Gradient studio title must cover CSS & HTML on /${locale}`);
+    assert.ok(gradStudio.description.includes('css') && gradStudio.description.includes('html'), `Gradient studio description must cover CSS & HTML on /${locale}`);
+
+    const colorsPage = await fetchMeta(`/${locale}/colors`);
+    assert.ok(colorsPage.title.includes('hex') || colorsPage.title.includes('hexadecimal') || colorsPage.title.includes('esadecim') || colorsPage.title.includes('szesnastk') || colorsPage.title.includes('onaltılık') || colorsPage.title.includes('السداسية'),
+      `Colors index title must reference hexadecimal/HEX on /${locale}`);
+
+    const lime = await fetchMeta(`/${locale}/colors/lime`);
+    assert.ok(lime.title.includes('#00ff00'), `Missing #00FF00 in title on /${locale}/colors/lime`);
+    assert.ok(lime.description.includes('00ff00') && lime.description.includes('rgb(0, 255, 0)'), `Missing 00FF00 and RGB in description on /${locale}/colors/lime`);
+    assert.ok(lime.keywords.includes('00ff00'), `Missing bare 00ff00 in keywords on /${locale}/colors/lime`);
+    assert.ok(lime.html.includes('<code>00FF00</code>'), `Missing bare 00FF00 in visible HTML on /${locale}/colors/lime`);
+  }
+
+  // Exact GSC top query checks
+  const deLime = await fetchMeta('/de/colors/lime');
+  assert.ok(deLime.title.includes('limette') && deLime.title.includes('farbe'), 'DE lime title must match limette farbe');
+  assert.ok(deLime.keywords.includes('limette farbe'), 'DE lime keywords must include limette farbe');
+
+  const deCornflower = await fetchMeta('/de/colors/cornflowerblue');
+  assert.ok(deCornflower.title.includes('kornblumenblau farbe'), 'DE cornflowerblue title must include kornblumenblau farbe');
+  assert.ok(deCornflower.keywords.includes('kornblumenblau farbe'), 'DE cornflowerblue keywords must include kornblumenblau farbe');
+
+  const deNavy = await fetchMeta('/de/colors/navy');
+  assert.ok(deNavy.title.includes('marineblau farbe'), 'DE navy title must include marineblau farbe');
+  assert.ok(deNavy.keywords.includes('marineblau farbe'), 'DE navy keywords must include marineblau farbe');
+
+  const enGrad = await fetchMeta('/en/gradient-studio');
+  assert.ok(enGrad.title.includes('css gradient generator'), 'EN gradient-studio title must include css gradient generator');
+
+  const esGrad = await fetchMeta('/es/gradient-studio');
+  assert.ok(esGrad.description.includes('degradados html') && esGrad.keywords.includes('degradado html'), 'ES gradient-studio must cover degradado html');
+
+  const enBlack = await fetchMeta('/en/colors/black');
+  assert.ok(enBlack.description.includes('colour') && enBlack.keywords.includes('colour black'), 'EN black page must cover colour black');
+
+  const ptYellowGreen = await fetchMeta('/pt/colors/yellowgreen');
+  assert.ok(ptYellowGreen.title.includes('verde amarelado cor') && ptYellowGreen.keywords.includes('verde-amarelado cor'), 'PT yellowgreen must cover verde-amarelado cor');
+
+  const esColors = await fetchMeta('/es/colors');
+  assert.ok(esColors.title.includes('color hexadecimal') && esColors.description.includes('color hexadecimal'), 'ES colors page must cover color hexadecimal');
+
+  // On-site color search matches bare hex and localized color-word queries
+  for (const [locale, query, expectedSlug] of [
+    ['en', '00ff00', 'lime'],
+    ['en', 'colour black', 'black'],
+    ['de', 'limette farbe', 'lime'],
+    ['de', 'kornblumenblau farbe', 'cornflowerblue'],
+    ['de', 'marineblau farbe', 'navy'],
+    ['pt', 'verde-amarelado cor', 'yellowgreen'],
+  ] as const) {
+    const listing = await publicCatalogListing(client, {
+      kind: 'color', locale, filters: { query }, now: new Date(), measurement: false,
+    });
+    assert.ok(listing.items.some(({ entry }) => entry.slug === expectedSlug),
+      `Expected on-site color search "${query}" in ${locale} to match ${expectedSlug}`);
+  }
 });
 
 test('browser E2E: Arabic RTL, language switching with cookie & draft persistence, and responsive reflow across new locales', async () => {
