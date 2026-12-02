@@ -235,3 +235,43 @@ test('Google Tag (GTM-NC6J92RS) renders immediately after <head> once per page w
   }
 });
 
+test('Hallmark Refract stylesheets and self-hosted Funnel variable fonts serve locally under strict CSP', async () => {
+  const client = createInMemoryCatalogClient();
+  const web = webHttp({
+    async withClient<T>(work: (db: typeof client) => Promise<T>) {
+      return work(client);
+    },
+  });
+
+  const homeHtml = await (await web(new Request('http://localhost:3000/en'))).text();
+  const tokensIdx = homeHtml.indexOf('<link rel="stylesheet" href="/assets/tokens.css">');
+  const baseIdx = homeHtml.indexOf('<link rel="stylesheet" href="/assets/base.css">');
+  const kitchenIdx = homeHtml.indexOf('<link rel="stylesheet" href="/assets/kitchen.css">');
+  assert.ok(tokensIdx > 0 && baseIdx > tokensIdx && kitchenIdx > baseIdx, 'Expected tokens.css -> base.css -> kitchen.css link order in <head>');
+  assert.doesNotMatch(homeHtml, /fonts\.googleapis\.com|fonts\.gstatic\.com/i, 'Expected zero external font CDN links');
+
+  for (const cssPath of ['/assets/tokens.css', '/assets/base.css', '/assets/kitchen.css']) {
+    const res = await web(new Request('http://localhost:3000' + cssPath));
+    assert.equal(res.status, 200, `Expected 200 for ${cssPath}`);
+    assert.match(res.headers.get('content-type') ?? '', /text\/css/i);
+    const cssText = await res.text();
+    assert.ok(cssText.length > 500, `Expected non-empty stylesheet at ${cssPath}`);
+  }
+
+  for (const fontPath of [
+    '/assets/funnel-display-latin.woff2',
+    '/assets/funnel-display-latin-ext.woff2',
+    '/assets/funnel-sans-latin.woff2',
+    '/assets/funnel-sans-latin-ext.woff2',
+  ]) {
+    const res = await web(new Request('http://localhost:3000' + fontPath));
+    assert.equal(res.status, 200, `Expected 200 for ${fontPath}`);
+    assert.match(res.headers.get('content-type') ?? '', /font\/woff2/i);
+    const bytes = new Uint8Array(await res.arrayBuffer());
+    assert.ok(bytes.byteLength > 5000, `Expected valid variable font payload at ${fontPath}`);
+    const magic = String.fromCharCode(bytes[0] ?? 0, bytes[1] ?? 0, bytes[2] ?? 0, bytes[3] ?? 0);
+    assert.equal(magic, 'wOF2', `Expected wOF2 header for ${fontPath}`);
+  }
+});
+
+

@@ -25,8 +25,14 @@ import { adminPortal } from './admin.js';
 
 const knownScreens = new Set<string>(screenRoutes);
 const fileRoutes: Record<string, [string, string]> = {
+  '/assets/tokens.css': ['../../../src/web/tokens.css', 'text/css; charset=utf-8'],
+  '/assets/base.css': ['../../../src/web/base.css', 'text/css; charset=utf-8'],
   '/assets/kitchen.css': ['../../../src/web/kitchen.css', 'text/css; charset=utf-8'],
   '/assets/social-card.png': ['../../../catalog/social-card.png', 'image/png'],
+  '/assets/funnel-display-latin.woff2': ['../../../catalog/fonts/FunnelDisplay-Latin.woff2', 'font/woff2'],
+  '/assets/funnel-display-latin-ext.woff2': ['../../../catalog/fonts/FunnelDisplay-LatinExt.woff2', 'font/woff2'],
+  '/assets/funnel-sans-latin.woff2': ['../../../catalog/fonts/FunnelSans-Latin.woff2', 'font/woff2'],
+  '/assets/funnel-sans-latin-ext.woff2': ['../../../catalog/fonts/FunnelSans-LatinExt.woff2', 'font/woff2'],
   '/assets/source-sans.woff2': ['../../../catalog/fonts/SourceSans3-Regular.woff2', 'font/woff2'],
   '/assets/source-sans-license.txt': ['../../../catalog/fonts/SourceSans3-OFL.txt', 'text/plain; charset=utf-8'],
   '/vendor/pdf-lib.js': ['../../../node_modules/pdf-lib/dist/pdf-lib.esm.min.js', 'text/javascript; charset=utf-8'],

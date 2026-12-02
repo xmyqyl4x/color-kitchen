@@ -87,6 +87,12 @@ test('all ten locales expose complete SEO metadata, unique titles/descriptions, 
       const jsonLd = JSON.parse(/<script type="application\/ld\+json">([^<]+)<\/script>/.exec(html)![1]!);
       assert.equal(jsonLd['@graph'][0].inLanguage, locale, `Wrong JSON-LD inLanguage on ${url}`);
       assert.equal(html.match(/googletagmanager\.com\/gtm\.js\?id=GTM-NC6J92RS/g)?.length, 1);
+
+      const tokensIdx = html.indexOf('<link rel="stylesheet" href="/assets/tokens.css">');
+      const baseIdx = html.indexOf('<link rel="stylesheet" href="/assets/base.css">');
+      const kitchenIdx = html.indexOf('<link rel="stylesheet" href="/assets/kitchen.css">');
+      assert.ok(tokensIdx > 0 && baseIdx > tokensIdx && kitchenIdx > baseIdx, `Wrong Refract stylesheet order on ${url}`);
+      assert.doesNotMatch(html, /fonts\.googleapis\.com|fonts\.gstatic\.com/i, `Unexpected external font link on ${url}`);
     }
   }
 });
@@ -319,3 +325,109 @@ test('browser E2E: Arabic RTL, language switching with cookie & draft persistenc
     assert.deepEqual(consoleErrors, [], `Unexpected console errors: ${consoleErrors.join('; ')}`);
   }));
 });
+
+test('browser E2E: Refract theme, self-hosted Funnel fonts, SEO DOM integrity, and 1440px/320px layout across all ten locales', async () => {
+  const web = createTestWeb();
+  await withHttp(web, origin => withBrowserPage(async page => {
+    const consoleErrors: string[] = [];
+    const pageErrors: string[] = [];
+    const failedRequests: string[] = [];
+    const externalFontRequests: string[] = [];
+
+    page.on('console', msg => { if (msg.type() === 'error') consoleErrors.push(msg.text()); });
+    page.on('pageerror', error => pageErrors.push(error.message));
+    page.on('response', res => {
+      if (res.status() >= 400) failedRequests.push(`${res.status()} ${res.url()}`);
+      if (/fonts\.(googleapis|gstatic)\.com/i.test(res.url())) externalFontRequests.push(res.url());
+    });
+
+    const routePerLocale: Record<Locale, string> = {
+      en: '/en/palette-studio',
+      fr: '/fr/palettes',
+      es: '/es/gradient-studio',
+      pt: '/pt/colors/yellowgreen',
+      de: '/de/colors/lime',
+      it: '/it/palettes',
+      sv: '/sv/colors',
+      pl: '/pl/gradients',
+      tr: '/tr/fonts',
+      ar: '/ar/palette-studio',
+    };
+
+    for (const locale of locales) {
+      const expectedDir = localeDirection(locale);
+
+      // Desktop 1440x900 home check
+      await page.setViewportSize({ width: 1440, height: 900 });
+      const homeRes = await page.goto(`${origin}/${locale}`);
+      assert.equal(homeRes?.status(), 200, `Expected 200 for /${locale}`);
+
+      const desktopState = await page.evaluate(async () => {
+        await document.fonts.ready;
+        const rootStyle = getComputedStyle(document.documentElement);
+        const bodyStyle = getComputedStyle(document.body);
+        const h1 = document.querySelector('h1');
+        const h1Style = h1 ? getComputedStyle(h1) : null;
+        const loadedFonts = [...document.fonts].filter(f => f.status === 'loaded').map(f => f.family);
+        const canonical = document.querySelector('link[rel="canonical"]')?.getAttribute('href') ?? '';
+        const ogLocale = document.querySelector('meta[property="og:locale"]')?.getAttribute('content') ?? '';
+        const hreflangCount = document.querySelectorAll('link[rel="alternate"][hreflang]').length;
+        const hasJsonLd = Boolean(document.querySelector('script[type="application/ld+json"]')?.textContent);
+        return {
+          lang: document.documentElement.lang,
+          dir: document.documentElement.dir,
+          paper: rootStyle.getPropertyValue('--color-paper').trim(),
+          accent: rootStyle.getPropertyValue('--color-accent').trim(),
+          displayFont: rootStyle.getPropertyValue('--font-display').trim(),
+          bodyFont: bodyStyle.fontFamily,
+          h1Font: h1Style?.fontFamily ?? '',
+          loadedFonts,
+          canonical,
+          ogLocale,
+          hreflangCount,
+          hasJsonLd,
+          overflow: document.documentElement.scrollWidth > window.innerWidth,
+        };
+      });
+
+      assert.equal(desktopState.lang, locale, `Wrong html[lang] on /${locale}`);
+      assert.equal(desktopState.dir, expectedDir, `Wrong html[dir] on /${locale}`);
+      assert.match(desktopState.paper, /oklch/i, `Expected Refract OKLCH --color-paper token on /${locale}`);
+      assert.match(desktopState.accent, /oklch/i, `Expected Refract OKLCH --color-accent token on /${locale}`);
+      assert.match(desktopState.displayFont, /Funnel Display/, `Expected Funnel Display token on /${locale}`);
+      assert.match(desktopState.bodyFont, /Funnel Sans/, `Expected Funnel Sans body font on /${locale}`);
+      assert.ok(
+        desktopState.loadedFonts.some(f => f.includes('Funnel Sans')),
+        `Expected self-hosted Funnel Sans to load on /${locale}, got: ${desktopState.loadedFonts.join(', ')}`
+      );
+      if (locale !== 'ar') {
+        assert.ok(
+          desktopState.loadedFonts.some(f => f.includes('Funnel Display')),
+          `Expected self-hosted Funnel Display to load on /${locale}, got: ${desktopState.loadedFonts.join(', ')}`
+        );
+      }
+      assert.equal(desktopState.canonical, `${origin}/${locale}`, `Unexpected canonical on /${locale}`);
+      assert.equal(desktopState.ogLocale, expectedOgLocales[locale], `Unexpected og:locale on /${locale}`);
+      assert.equal(desktopState.hreflangCount, locales.length + 1, `Unexpected hreflang count on /${locale}`);
+      assert.equal(desktopState.hasJsonLd, true, `Missing JSON-LD on /${locale}`);
+      assert.equal(desktopState.overflow, false, `Desktop 1440px overflow on /${locale}`);
+
+      // Mobile 320x844 check on home and a key localized sub-route
+      await page.setViewportSize({ width: 320, height: 844 });
+      const homeMobileOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+      assert.equal(homeMobileOverflow, false, `Mobile 320px overflow on /${locale}`);
+
+      const subPath = routePerLocale[locale];
+      const subRes = await page.goto(origin + subPath);
+      assert.equal(subRes?.status(), 200, `Expected 200 for ${subPath}`);
+      const subMobileOverflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+      assert.equal(subMobileOverflow, false, `Mobile 320px overflow on ${subPath}`);
+    }
+
+    assert.deepEqual(externalFontRequests, [], `Unexpected external font CDN requests: ${externalFontRequests.join('; ')}`);
+    assert.deepEqual(failedRequests, [], `Unexpected failed HTTP requests: ${failedRequests.join('; ')}`);
+    assert.deepEqual(pageErrors, [], `Unexpected page errors: ${pageErrors.join('; ')}`);
+    assert.deepEqual(consoleErrors, [], `Unexpected console errors: ${consoleErrors.join('; ')}`);
+  }));
+});
+
