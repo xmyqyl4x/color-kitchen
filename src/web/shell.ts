@@ -205,7 +205,7 @@ export function renderShell(request: Request, options: Readonly<{
     <title>${html(fullTitle)}</title>
     <meta name="description" content="${html(description)}">
     <meta name="keywords" itemprop="keywords" content="${html(joinSeoKeywords(locale, options.keywords ?? (!slug && !topic ? pageExtraKeywords(locale, screen) : undefined)))}">
-    ${metadata}<link rel="stylesheet" href="/assets/kitchen.css">
+    ${metadata}<link rel="stylesheet" href="/assets/tokens.css"><link rel="stylesheet" href="/assets/base.css"><link rel="stylesheet" href="/assets/kitchen.css">
     <script type="importmap">${importMap}</script><script type="module" src="/src/web/shell-client.js"></script>
     ${module ? '<script type="module" src="' + html(module) + '"></script>' : ''}
     ${ad ? '<script type="module" src="/src/web/ad-client.js"></script>' : ''}
