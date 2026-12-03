@@ -4,6 +4,7 @@ import { colorTools, createPaletteEditing, EditingError } from '../browser/editi
 import { createBrowserMedia } from '../browser/media.js';
 import { workspaceRepository } from '../browser/repository.js';
 import { harmonyModes, type Harmony } from '../color/effects.js';
+import { colorName } from '../color/name.js';
 import { messages } from '../i18n/messages.js';
 import type { Swatch } from '../model/color.js';
 import { isLocale } from '../model/locales.js';
@@ -81,7 +82,7 @@ function resetPreview() {
 
 function renderRoles(swatches: readonly Swatch[], roles: PaletteDocument['palette']['roles']) {
   roleColor.replaceChildren(new Option(t('none'), ''), ...swatches.map(({ id, color }, index) =>
-    new Option(t('swatch') + ' ' + (index + 1) + ' · ' + originalValue(color), id)));
+    new Option(t('swatch') + ' ' + (index + 1) + ' · ' + colorName(color, locale) + ' · ' + originalValue(color), id)));
   roleColor.value = Object.hasOwn(roles, role.value) ? roles[role.value]! : '';
   rolePicker.refresh();
 }
@@ -119,6 +120,7 @@ function edit(command: Parameters<typeof api.edit>[0], announcement = '') {
 function card(swatch: Swatch, index: number, count: number, expanded: boolean) {
   const id = swatch.id;
   const title = t('swatch') + ' ' + (index + 1);
+  const described = colorName(swatch.color, locale);
   const card = document.createElement('li');
   card.className = 'studio-swatch';
   card.dataset.swatchId = id;
@@ -128,7 +130,7 @@ function card(swatch: Swatch, index: number, count: number, expanded: boolean) {
   const lock = action(swatch.locked ? t('locked') : t('lock'), id, 'lock',
     () => edit({ type: 'set-lock', id, locked: !swatch.locked }));
   lock.classList.add('swatch-lock');
-  lock.setAttribute('aria-label', t('lock') + ' · ' + title);
+  lock.setAttribute('aria-label', t('lock') + ' · ' + title + ' · ' + described);
   lock.setAttribute('aria-pressed', String(swatch.locked));
   const lockLabel = document.createElement('span');
   lockLabel.className = 'lock-label';
@@ -141,6 +143,10 @@ function card(swatch: Swatch, index: number, count: number, expanded: boolean) {
 
   const values = document.createElement('div');
   values.className = 'swatch-fields';
+  const swatchName = document.createElement('p');
+  swatchName.className = 'swatch-color-name';
+  swatchName.dataset.swatchName = '';
+  swatchName.textContent = described;
   const label = document.createElement('label');
   label.textContent = title;
   const color = document.createElement('input');
@@ -152,12 +158,21 @@ function card(swatch: Swatch, index: number, count: number, expanded: boolean) {
   color.autocomplete = 'off';
   color.dataset.control = id + ':value';
   label.append(color);
+  color.addEventListener('input', () => {
+    try {
+      const next = colorTools.inspect(color.value);
+      swatchName.textContent = colorName(next.color, locale);
+    } catch { /* Keep the last valid color name while typing. */ }
+  });
   color.addEventListener('change', () => {
     try {
       const next = colorTools.inspect(color.value);
       api.edit({ type: 'set-color', id, color: next.color }, api.snapshot().version);
+      const nextName = colorName(next.color, locale);
       color.value = originalValue(next.color);
       sample.style.backgroundColor = next.css;
+      swatchName.textContent = nextName;
+      lock.setAttribute('aria-label', t('lock') + ' · ' + title + ' · ' + nextName);
       color.removeAttribute('aria-invalid');
       resetPreview();
       status.textContent = sync(false) ? '' : messages[locale]['editing.error.storage'];
@@ -166,7 +181,7 @@ function card(swatch: Swatch, index: number, count: number, expanded: boolean) {
       report(error);
     }
   });
-  values.append(label, action(t('copy'), id, 'copy', () => {
+  values.append(swatchName, label, action(t('copy'), id, 'copy', () => {
     const current = api.snapshot().document.palette.swatches.find(value => value.id === id);
     if (!current) return;
     void media.files.copyText(originalValue(current.color)).then(result => {
@@ -286,7 +301,7 @@ button('studio-preview').addEventListener('click', () => {
       const tile = document.createElement('span');
       const inspected = colorTools.inspect(color);
       tile.style.backgroundColor = inspected.css;
-      tile.title = inspected.hex.hex;
+      tile.title = colorName(color, locale) + ' · ' + inspected.hex.hex;
       return tile;
     }));
     adjustPreview.hidden = false;

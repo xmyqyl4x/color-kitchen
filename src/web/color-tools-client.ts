@@ -1,9 +1,10 @@
 import { colorTools } from '../browser/editing.js';
 import { colorCss } from '../color/css.js';
 import { convertColor } from '../color/convert.js';
+import { colorName, nearestCssNamedColor } from '../color/name.js';
 import { parseColor } from '../color/parse.js';
 import type { ColorValue } from '../model/color.js';
-import { colorCode, colorInput, colorSelect, colorToken } from './color-controls.js';
+import { colorChip, colorCode, colorInput, colorSelect } from './color-controls.js';
 import { readActivePalette } from './draft.js';
 import { colorToolsText } from './color-tools-text.js';
 import { studioRoles, studioText } from './studio-text.js';
@@ -20,11 +21,13 @@ const status = get('color-status');
 const form = get<HTMLFormElement>('color-form');
 const number = new Intl.NumberFormat(locale, { maximumFractionDigits: 4 });
 const ratioFormat = new Intl.NumberFormat(locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-function colorTile(color: ColorValue, name: string) {
+function colorTile(color: ColorValue, heading: string, subtitle?: string) {
   const tile = node('div', undefined, 'color-tile');
   const strip = node('span');
   strip.style.backgroundColor = colorCss(color);
-  tile.append(strip, node('p', name), node('code', colorTools.inspect(color).hex.hex));
+  tile.append(strip, node('p', heading, 'color-tile-title'));
+  if (subtitle) tile.append(node('p', subtitle, 'color-name'));
+  tile.append(node('code', colorTools.inspect(color).hex.hex));
   return tile;
 }
 function value(field: HTMLInputElement) {
@@ -58,7 +61,7 @@ function mountContrast() {
   const refreshPickers = pickers.map(([selection, field, roles]) => {
     for (const [id, color] of swatches) {
       const assigned = studioRoles.filter(role => palette.roles[role] === id).map(role => studioText(locale, role));
-      selection.add(new Option(colorCode(color) + (assigned.length ? ' · ' + assigned.join(', ') : ''), id));
+      selection.add(new Option(colorName(color, locale) + ' · ' + colorCode(color) + (assigned.length ? ' · ' + assigned.join(', ') : ''), id));
     }
     const assigned = roles.find(role => palette.roles[role] && swatches.has(palette.roles[role]!));
     if (assigned) {
@@ -87,8 +90,11 @@ function mountContrast() {
     const heading = node('h2', ratioFormat.format(result.ratio) + ' : 1');
     heading.id = 'contrast-ratio';
     const tiles = node('div', undefined, 'color-results');
-    tiles.append(colorTile(result.foreground, t('foreground')), colorTile(result.background, t('background')));
-    if (result.backing) tiles.append(colorTile(result.backing, t('backing')));
+    tiles.append(
+      colorTile(result.foreground, t('foreground'), colorName(result.foreground, locale)),
+      colorTile(result.background, t('background'), colorName(result.background, locale)),
+    );
+    if (result.backing) tiles.append(colorTile(result.backing, t('backing'), colorName(result.backing, locale)));
     const assessments = node('ul', undefined, 'contrast-assessments');
     for (const [type, levels] of [['normal', result.normal], ['large', result.large]] as const) {
       for (const [level, value] of Object.entries(levels)) {
@@ -119,7 +125,7 @@ function mountContrast() {
     const [fg, bg, backing] = pair();
     pending = colorTools.suggestForeground(fg, bg, { backing });
     if (!pending) { status.textContent = t('noFix'); return; }
-    const tile = colorTile(pending.color, t('corrected') + ' · ' + ratioFormat.format(pending.ratio) + ' : 1');
+    const tile = colorTile(pending.color, t('corrected') + ' · ' + ratioFormat.format(pending.ratio) + ' : 1', colorName(pending.color, locale));
     tile.id = 'suggested-color';
     output.append(tile);
     action('contrast-apply').disabled = false;
@@ -159,14 +165,6 @@ function mountInspector() {
   if (fragment && fragment.length <= 500) {
     try { current = parseColor(decodeURIComponent(fragment)); field.value = colorCss(current); } catch { /* Keep visible default. */ }
   }
-  const names = {
-    black: '#000000', white: '#FFFFFF', red: '#FF0000', green: '#008000', blue: '#0000FF', teal: '#008080',
-    gold: '#FFD700', slategray: '#708090', rebeccapurple: '#663399',
-  };
-  function coordinates(color: ColorValue) {
-    const [l, c, h] = colorTools.inspect(color).oklch.components;
-    return [l, c * Math.cos(h * Math.PI / 180), c * Math.sin(h * Math.PI / 180)];
-  }
   function syncChannels() {
     const space = mode.value as ColorValue['space'] | 'hsl';
     const inspected = colorTools.inspect(current);
@@ -182,10 +180,7 @@ function mountInspector() {
     refreshColor();
     const inspected = colorTools.inspect(current);
     const { hue, saturation, lightness } = inspected.hsl;
-    const target = coordinates(current);
-    const distance = (color: string) => coordinates(parseColor(color)).reduce((sum, value, index) => sum + (value - target[index]!) ** 2, 0);
-    const nearest = Object.entries(names).sort((a, b) => distance(a[1]) - distance(b[1]))[0]!;
-    const exact = current.alpha === 1 && distance(nearest[1]) < 1e-16;
+    const nearest = nearestCssNamedColor(current, locale);
     const descriptions = node('dl', undefined, 'color-values');
     const rgb = inspected.srgb.color.components.map(value => number.format(value * 255)).join(' / ');
     for (const [label, value] of [['HEX', inspected.hex.hex], ['RGB', rgb],
@@ -195,15 +190,24 @@ function mountInspector() {
       descriptions.append(node('dt', label), node('dd', value));
     }
     const named = node('dd');
-    named.append(colorToken(parseColor(nearest[1])), ' ' + nearest[0]);
-    descriptions.append(node('dt', t(exact ? 'exact' : 'nearest')), named);
+    const namedToken = node('span', undefined, 'color-token');
+    namedToken.append(colorChip(parseColor(nearest.hex)), node('span', nearest.name, 'color-name'), node('code', nearest.hex));
+    named.append(namedToken, ' · ', node('code', nearest.keyword));
+    descriptions.append(node('dt', t(nearest.exact ? 'exact' : 'nearest')), named);
+    const tintColor = colorTools.tint(current, 0.4);
+    const shadeColor = colorTools.shade(current, 0.4);
+    const toneColor = colorTools.tone(current, 0.4);
     const alternate = node('div', undefined, 'color-results');
-    alternate.append(colorTile(colorTools.tint(current, 0.4), t('tint')), colorTile(colorTools.shade(current, 0.4), t('shade')),
-      colorTile(colorTools.tone(current, 0.4), t('tone')));
+    alternate.append(
+      colorTile(tintColor, t('tint'), colorName(tintColor, locale)),
+      colorTile(shadeColor, t('shade'), colorName(shadeColor, locale)),
+      colorTile(toneColor, t('tone'), colorName(toneColor, locale)),
+    );
     const [l, c, h] = inspected.oklch.components;
     const complementary = colorTools.harmonyHues(h, 'complementary')[1]!;
-    alternate.append(colorTile({ space: 'oklch', components: [l, c, complementary], alpha: current.alpha }, t('harmony')));
-    output.replaceChildren(colorTile(current, t('color')), descriptions, node('h2', t('variants')), alternate);
+    const harmonyColor: ColorValue = { space: 'oklch', components: [l, c, complementary], alpha: current.alpha };
+    alternate.append(colorTile(harmonyColor, t('harmony'), colorName(harmonyColor, locale)));
+    output.replaceChildren(colorTile(current, colorName(current, locale)), descriptions, node('h2', t('variants')), alternate);
     if (inspected.srgb.gamutMapped) output.append(node('p', t('gamut')));
     syncChannels();
   }

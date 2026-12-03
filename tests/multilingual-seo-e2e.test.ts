@@ -431,3 +431,81 @@ test('browser E2E: Refract theme, self-hosted Funnel fonts, SEO DOM integrity, a
   }));
 });
 
+test('browser E2E: localized color names appear consistently across tools and update live in EN, DE, FR, and AR (RTL)', async () => {
+  const web = createTestWeb();
+  await withHttp(web, origin => withBrowserPage(async page => {
+    const consoleErrors: string[] = [];
+    const pageErrors: string[] = [];
+    page.on('console', msg => { if (msg.type() === 'error') consoleErrors.push(msg.text()); });
+    page.on('pageerror', error => pageErrors.push(error.message));
+
+    await page.setViewportSize({ width: 1440, height: 900 });
+
+    // Home hero study shows localized color names alongside HEX codes
+    for (const [locale, expectedName] of [
+      ['en', 'Deep Pine'],
+      ['de', 'Tiefes Kieferngrün'],
+      ['fr', 'Pin profond'],
+      ['ar', 'صنوبري داكن'],
+    ] as const) {
+      await page.goto(`${origin}/${locale}`);
+      assert.equal(await page.locator('.study-colors [data-study-hex="#213C35"] .study-name').textContent(), expectedName);
+    }
+
+    // Palette Studio shows localized swatch names and updates live when edited
+    await page.goto(origin + '/de/palette-studio');
+    await page.locator('[data-swatch-id="swatch-1"] [data-swatch-name]').waitFor();
+    assert.equal(await page.locator('[data-swatch-id="swatch-1"] [data-swatch-name]').textContent(), 'Tiefes Kieferngrün');
+    const firstInput = page.locator('[data-control="swatch-1:value"]');
+    await firstInput.fill('#00FF00');
+    await firstInput.blur();
+    assert.equal(await page.locator('[data-swatch-id="swatch-1"] [data-swatch-name]').textContent(), 'Limettengrün');
+
+    // Color Inspector uses localized name on hero tile and full 140-color CSS lookup
+    await page.goto(origin + '/de/color-inspector');
+    await page.locator('#inspector-value').fill('#6495ED');
+    await page.locator('#inspector-value').press('Enter');
+    assert.equal(await page.locator('#color-result > .color-tile .color-tile-title').textContent(), 'Kornblumenblau');
+    assert.match(await page.locator('.color-values').textContent() ?? '', /Kornblumenblau.*cornflowerblue/);
+    assert.equal(await page.locator('.color-input:has(#inspector-value) .color-input-name').textContent(), 'Kornblumenblau');
+
+    // Arabic RTL Color Inspector & Palette Detail preserve localized Arabic names and LTR codes
+    await page.goto(origin + '/ar/color-inspector');
+    await page.locator('#inspector-value').fill('#000000');
+    await page.locator('#inspector-value').press('Enter');
+    assert.equal(await page.locator('#color-result > .color-tile .color-tile-title').textContent(), 'أسود');
+    assert.equal(await page.locator('.color-input:has(#inspector-value) .color-input-name').textContent(), 'أسود');
+
+    await page.goto(origin + '/ar/palettes/forest-study');
+    await page.locator('.palette-codes .color-token .color-name').first().waitFor();
+    assert.equal(await page.locator('.palette-codes .color-token .color-name').first().textContent(), 'صنوبري داكن');
+    assert.equal(await page.locator('.palette-codes [data-palette-code]').first().textContent(), '#213C35');
+
+    // Gradient Studio stop legends include localized color names
+    await page.goto(origin + '/fr/gradient-studio');
+    await page.locator('[data-stop] legend').first().waitFor();
+    assert.match(await page.locator('[data-stop] legend').first().textContent() ?? '', /Pin profond/);
+
+    // Tailwind Studio localizes family labels and displays descriptive shade name without altering token slug
+    await page.goto(origin + '/de/tailwind');
+    await page.locator('[data-family="sky"]').waitFor();
+    assert.equal(await page.locator('[data-family="sky"] .tw-family-name').textContent(), 'Himmelblau');
+    await page.locator('[data-family="sky"]').click();
+    assert.equal(await page.locator('#tw-title').textContent(), 'Himmelblau');
+    assert.equal(await page.locator('#tw-shade-title').textContent(), 'sky-500');
+    assert.ok((await page.locator('#tw-shade-name').textContent() ?? '').trim().length > 0);
+
+    // Zero 320px horizontal overflow on color-rich screens in German and Arabic
+    await page.setViewportSize({ width: 320, height: 844 });
+    for (const path of ['/de/color-inspector', '/de/contrast', '/de/tailwind', '/ar/color-inspector', '/ar/gradient-studio']) {
+      const res = await page.goto(origin + path);
+      assert.equal(res?.status(), 200);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth), false, `320px overflow on ${path}`);
+    }
+
+    assert.deepEqual(pageErrors, [], `Unexpected page errors: ${pageErrors.join('; ')}`);
+    assert.deepEqual(consoleErrors, [], `Unexpected console errors: ${consoleErrors.join('; ')}`);
+  }));
+});
+
+

@@ -1,6 +1,7 @@
 import { WorkspaceStorageError } from '../browser/database.js';
 import type { PaletteDocument } from '../browser/document.js';
 import { colorTools, createPaletteEditing } from '../browser/editing.js';
+import { colorName } from '../color/name.js';
 import { assertColor, parseColor } from '../color/parse.js';
 import { localColorGuide } from '../guide/local.js';
 import { guidePaletteEdit, guideRoles, type GuideSuggestion } from '../guide/response.js';
@@ -121,7 +122,9 @@ function show(suggestion: GuideSuggestion, selectedMode: 'local' | 'hosted') {
     strip.append(chip);
     const target = node('select');
     target.add(new Option(studioText(locale, 'none'), ''));
-    for (const [id, availableColor] of available) target.add(new Option(colorCode(availableColor), id));
+    for (const [id, availableColor] of available) {
+      target.add(new Option(colorName(availableColor, locale) + ' · ' + colorCode(availableColor), id));
+    }
     if (unlocked[index]) target.value = unlocked[index].id;
     targets.push(target);
     label.append(colorToken(color), target);

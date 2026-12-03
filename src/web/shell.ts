@@ -1,4 +1,6 @@
 import { createHash } from 'node:crypto';
+import { colorName } from '../color/name.js';
+import { parseColor } from '../color/parse.js';
 import { advertisingEligibility } from '../operations/consent.js';
 import { trustText } from './trust-text.js';
 import { localeDirection, locales, type Locale } from '../model/locales.js';
@@ -141,7 +143,8 @@ export function homeScreen(locale: Locale) {
       <div class="landscape" aria-hidden="true"><i class="sun"></i><i class="ridge distant"></i>
         <i class="ridge near"></i><i class="river"></i></div>
       <div class="study-colors">
-        <span>#213C35</span><span>#6F8F7B</span><span>#E4B363</span><span>#E9DED0</span><span>#F8F5EF</span>
+        ${(['#213C35', '#6F8F7B', '#E4B363', '#E9DED0', '#F8F5EF'] as const).map(hex =>
+          `<span data-study-hex="${hex}"><strong class="study-name">${html(colorName(parseColor(hex), locale))}</strong><code>${hex}</code></span>`).join('')}
       </div>
       ${action('image-to-palette', webText(locale, 'tryImage'), 'hero-image', 'image-link')}
     </figure>

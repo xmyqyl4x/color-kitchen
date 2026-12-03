@@ -4,6 +4,7 @@ import { createGradientEditing } from '../browser/editing.js';
 import { workspaceRepository } from '../browser/repository.js';
 import { colorCss } from '../color/css.js';
 import { toHex } from '../color/convert.js';
+import { colorName } from '../color/name.js';
 import { parseColor } from '../color/parse.js';
 import { prepareGradient, type Gradient, type GradientStop } from '../gradient/gradient.js';
 import { collectionText } from './collection-text.js';
@@ -44,7 +45,8 @@ function drawStops(stops: readonly GradientStop[]) {
   target.replaceChildren(...stops.map((stop, index) => {
     const row = node('fieldset');
     row.dataset.stop = stop.id;
-    row.append(node('legend', t('stop') + ' ' + (index + 1)));
+    const legend = node('legend', t('stop') + ' ' + (index + 1) + ' · ' + colorName(stop.color, locale));
+    row.append(legend);
     const fields = node('div', undefined, 'gradient-stop');
     const addField = (key: 'position' | 'color' | 'opacity', value: string, numeric: boolean) => {
       const label = node('label', t(key));
@@ -73,6 +75,7 @@ function drawStops(stops: readonly GradientStop[]) {
       if (!reordered) {
         color.value = colorCss(next.color);
         opacity.value = String(next.color.alpha * 100);
+        legend.textContent = t('stop') + ' ' + (index + 1) + ' · ' + colorName(next.color, locale);
         refreshColor();
       }
     });
@@ -115,7 +118,7 @@ function render(redraw = true) {
       const tile = node('span');
       const hex = toHex(sample.color).hex;
       tile.style.backgroundColor = colorCss(sample.color);
-      item.append(tile, node('code', hex), node('p', percentages.format(sample.position)));
+      item.append(tile, node('p', colorName(sample.color, locale), 'color-name'), node('code', hex), node('p', percentages.format(sample.position)));
       return item;
     }));
   }

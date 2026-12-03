@@ -1,8 +1,10 @@
 import { toHex } from '../color/convert.js';
 import { colorCss } from '../color/css.js';
+import { colorName } from '../color/name.js';
 import { parseColor } from '../color/parse.js';
 import type { ColorValue } from '../model/color.js';
-import { node } from './ui.js';
+import type { Locale } from '../model/locales.js';
+import { clientLocale, node } from './ui.js';
 
 export function colorCode(color: ColorValue) {
   const exactHex = color.space === 'srgb' && [...color.components, color.alpha].every(channel =>
@@ -17,7 +19,7 @@ function paint(swatch: HTMLElement, color?: ColorValue) {
   else delete swatch.dataset.swatchCode;
 }
 
-function patch(color?: ColorValue) {
+export function colorChip(color?: ColorValue) {
   const swatch = node('span', undefined, 'color-chip');
   swatch.setAttribute('aria-hidden', 'true');
   swatch.append(node('span'));
@@ -25,22 +27,28 @@ function patch(color?: ColorValue) {
   return swatch;
 }
 
-export function colorToken(color: ColorValue, code = colorCode(color)) {
+const patch = colorChip;
+
+export function colorToken(color: ColorValue, code = colorCode(color), locale: Locale = clientLocale()) {
   const token = node('span', undefined, 'color-token');
-  token.append(patch(color), node('code', code));
+  token.append(patch(color), node('span', colorName(color, locale), 'color-name'), node('code', code));
   return token;
 }
 
-export function colorInput(field: HTMLInputElement, parse: (value: string) => ColorValue | undefined = parseColor, showEmpty = true) {
+export function colorInput(field: HTMLInputElement, parse: (value: string) => ColorValue | undefined = parseColor,
+    showEmpty = true, locale: Locale = clientLocale()) {
   const group = node('span', undefined, 'color-input');
   const swatch = patch();
+  const name = node('span', undefined, 'color-input-name');
   field.before(group);
-  group.append(swatch, field);
+  group.append(swatch, field, name);
   function refresh() {
     let color: ColorValue | undefined;
     try { color = parse(field.value); } catch { /* An incomplete code has no sample. */ }
     swatch.hidden = !color && !showEmpty;
     paint(swatch, color);
+    name.textContent = color ? colorName(color, locale) : '';
+    name.hidden = !color;
   }
   field.addEventListener('input', refresh);
   refresh();

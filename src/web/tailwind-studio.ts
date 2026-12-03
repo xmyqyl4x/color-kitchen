@@ -56,6 +56,7 @@ export function tailwindStudio(locale: Locale) {
             <div class="tw-large-swatch" aria-hidden="true"><span id="tw-swatch"></span></div>
             <div class="tw-select-controls">
               <h3 id="tw-shade-title"></h3>
+              <p id="tw-shade-name" class="tw-shade-name color-name"></p>
               <div class="tw-value-fields">
                 <label>${t('value')}<input id="tw-value" readonly></label>
                 <label>${t('utility')}<select id="tw-utility"><option value="bg">${t('background')}</option>
