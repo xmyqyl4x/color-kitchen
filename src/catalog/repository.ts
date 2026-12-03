@@ -48,6 +48,8 @@ export async function getCatalogEntry(client: ClientBase, kind: CatalogKind, slu
   return rows[0] ?? null;
 }
 
+const legacyLocales: readonly Locale[] = ['en', 'fr', 'es', 'pt', 'de'];
+
 export async function getCatalogRelease(client: ClientBase, kind: CatalogKind, slug: string) {
   validateKindAndLocale(kind, 'en');
   if (slug.length > 100 || !slugPattern.test(slug)) throw new RangeError('Invalid catalog slug.');
@@ -58,12 +60,15 @@ export async function getCatalogRelease(client: ClientBase, kind: CatalogKind, s
   const head = rows[0];
   if (!head) return null;
   const localized = new Map(rows.map(row => [row.locale, row]));
-  if (rows.length !== locales.length || locales.some(locale => !localized.has(locale))) {
+  const hasAllCurrent = rows.length === locales.length && locales.every(locale => localized.has(locale));
+  const hasAllLegacy = rows.length === legacyLocales.length && legacyLocales.every(locale => localized.has(locale));
+  if (!hasAllCurrent && !hasAllLegacy) {
     throw new Error('Published catalog release is missing translations.');
   }
+  const presentLocales = hasAllCurrent ? locales : legacyLocales;
   return {
     itemId: head.itemId, revision: head.revision, effectiveAt: head.effectiveAt,
-    translations: Object.fromEntries(locales.map(locale => [locale, localized.get(locale)!])) as Record<Locale, CatalogEntry>,
+    translations: Object.fromEntries(presentLocales.map(locale => [locale, localized.get(locale)!])) as Record<Locale, CatalogEntry>,
   };
 }
 

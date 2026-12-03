@@ -343,7 +343,7 @@ main { padding-block: 3.1rem 3.5rem; min-height: 58vh; }
   display: flex;
   width: fit-content;
   margin-inline-start: auto;
-  min-height: 40px;
+  min-height: 44px;
   margin-top: .75rem;
   padding: .42rem 1rem;
   align-items: center;

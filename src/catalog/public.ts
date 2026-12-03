@@ -28,11 +28,13 @@ export async function publicCatalogDetail(client: ClientBase, kind: CatalogKind,
   }
   if (!release) return null;
   const entry = release.translations[locale];
+  if (!entry) return null;
+  const availableLocales = locales.filter(language => Boolean(release.translations[language]));
   return {
     entry,
     metadata: {
       title: entry.title, description: entry.summary, locale, canonical: publicCatalogPath(kind, entry.slug, locale),
-      alternates: Object.fromEntries(locales.map(language => [language, publicCatalogPath(kind, entry.slug, language)])) as Record<Locale, string>,
+      alternates: Object.fromEntries(availableLocales.map(language => [language, publicCatalogPath(kind, entry.slug, language)])) as Record<Locale, string>,
     },
   };
 }
