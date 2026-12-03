@@ -1,5 +1,6 @@
 import { parseColor } from '../color/parse.js';
 import type { MediaTask } from '../media/protocol.js';
+import type { Locale } from '../model/locales.js';
 import { composeMoodboard } from '../preview/moodboard.js';
 import type { BoardDocument, StoredAsset } from './document.js';
 
@@ -19,11 +20,11 @@ export function validateBoardComposition(board: BoardDocument) {
 }
 
 export async function boardTask(board: BoardDocument, read: (id: string) => Promise<StoredAsset | null>,
-    backing?: Extract<MediaTask, { kind: 'moodboard' }>['backing']) {
+    backing?: Extract<MediaTask, { kind: 'moodboard' }>['backing'], locale?: Locale) {
   const images = await Promise.all(board.assetIds.map(async id => {
     const asset = await read(id);
     if (!asset) throw new RangeError('A referenced board image is unavailable.');
     return { ...board.placements?.[id], id, source: asset.blob };
   }));
-  return { kind: 'moodboard', backing, input: { ...boardLayout(board), images } } as const;
+  return { kind: 'moodboard', backing, input: { ...boardLayout(board), ...(locale ? { locale } : {}), images } } as const;
 }

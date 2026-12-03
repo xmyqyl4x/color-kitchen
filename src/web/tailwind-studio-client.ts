@@ -2,6 +2,7 @@ import { createBrowserMedia } from '../browser/media.js';
 import { checkContrast } from '../color/contrast.js';
 import { toHex } from '../color/convert.js';
 import { colorCss } from '../color/css.js';
+import { colorName, tailwindFamilyName } from '../color/name.js';
 import { parseColor } from '../color/parse.js';
 import type { ColorValue } from '../model/color.js';
 import { builtInFamilies, exportTailwindScale, generateColorScale, inspectBuiltInScale, shades,
@@ -69,7 +70,7 @@ let exportFile: ExportFile | undefined;
 const picked: Record<StudioMode, Shade> = { browse: 500, generate: 500 };
 const overrides: Partial<Record<Shade, ColorValue>> = {};
 
-for (const [id, color] of swatches) baseChoice.add(new Option(colorCode(color), id));
+for (const [id, color] of swatches) baseChoice.add(new Option(colorName(color, locale) + ' · ' + colorCode(color), id));
 baseChoice.value = palette[0]!.id;
 baseColor.value = colorCode(palette[0]!.color);
 const refreshBaseColor = colorInput(baseColor);
@@ -78,10 +79,13 @@ const refreshOverrideColor = colorInput(overrideColor);
 const overridePicker = colorSelect(shadeChoice, key => generated?.colors[Number(key) as Shade]);
 
 function showFamilies() {
-  const query = input('tw-search').value.trim().toLowerCase();
+  const query = input('tw-search').value.trim().toLocaleLowerCase(locale);
   const category = select('tw-category').value;
-  const names = builtInFamilies(version()).filter(name => name.includes(query) &&
-    (category === 'all' || categories[category]?.includes(name)));
+  const names = builtInFamilies(version()).filter(name => {
+    const localized = tailwindFamilyName(name, locale).toLocaleLowerCase(locale);
+    return (name.includes(query) || localized.includes(query)) &&
+      (category === 'all' || categories[category]?.includes(name));
+  });
   if (names.length && !names.includes(family)) family = names[0]!;
   get('tw-empty').hidden = names.length > 0;
   get('tw-families').replaceChildren(...names.map(name => {
@@ -98,7 +102,8 @@ function showFamilies() {
       sample.style.backgroundColor = colors[shade];
       strip.append(sample);
     }
-    control.append(node('span', name, 'tw-family-name'), strip);
+    const label = tailwindFamilyName(name, locale);
+    control.append(node('span', label, 'tw-family-name'), strip);
     control.addEventListener('click', () => {
       get('tw-families').querySelector('[aria-pressed="true"]')?.setAttribute('aria-pressed', 'false');
       control.setAttribute('aria-pressed', 'true');
@@ -144,15 +149,20 @@ function updateGenerated() {
 }
 
 function renderScale(scale: ScaleView) {
-  get('tw-title').textContent = scale.name;
+  const heading = mode === 'browse' ? tailwindFamilyName(scale.name, locale) : scale.name;
+  get('tw-title').textContent = heading;
   get('tw-scale').replaceChildren(...shades.map(shade => {
     const control = node('button', undefined, 'tailwind-shade');
     control.type = 'button';
     control.dataset.shade = String(shade);
+    const hex = toHex(scale.colors[shade]).hex;
+    const described = colorName(scale.colors[shade], locale);
+    control.title = `${shade} · ${described} · ${hex}`;
+    control.setAttribute('aria-label', `${shade} · ${described} · ${hex}`);
     const tile = node('span', undefined, 'tw-tile');
     tile.setAttribute('aria-hidden', 'true');
     tile.style.backgroundColor = scale.codes[shade];
-    control.append(tile, node('span', String(shade)), node('code', toHex(scale.colors[shade]).hex));
+    control.append(tile, node('span', String(shade)), node('code', hex));
     control.addEventListener('click', () => {
       picked[mode] = shade;
       status.textContent = '';
@@ -172,6 +182,7 @@ function renderSelection() {
   }
   const token = view.name + '-' + shade;
   get('tw-shade-title').textContent = token;
+  get('tw-shade-name').textContent = colorName(view.colors[shade], locale);
   const css = view.codes[shade];
   const swatch = get('tw-swatch');
   swatch.style.backgroundColor = css;
@@ -255,7 +266,8 @@ function render() {
     generated = updateGenerated();
     for (const option of shadeChoice.options) {
       const key = option.value;
-      option.text = generated ? key + ' · ' + toHex(generated.colors[Number(key) as Shade]).hex : key;
+      const shadeColor = generated?.colors[Number(key) as Shade];
+      option.text = shadeColor ? key + ' · ' + colorName(shadeColor, locale) + ' · ' + toHex(shadeColor).hex : key;
     }
     overridePicker.refresh();
     view = generated;

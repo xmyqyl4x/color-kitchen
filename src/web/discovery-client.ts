@@ -5,6 +5,7 @@ import { explicitCatalogOpen, firstPartyConsentAdapter } from '../browser/option
 import { workspaceRepository } from '../browser/repository.js';
 import { colorCss } from '../color/css.js';
 import { toHex } from '../color/convert.js';
+import { colorName } from '../color/name.js';
 import { assertColor, parseColor } from '../color/parse.js';
 import { gradientCss, validateGradient, type Gradient } from '../gradient/gradient.js';
 import type { ColorValue, Palette } from '../model/color.js';
@@ -51,9 +52,10 @@ for (const element of document.querySelectorAll<HTMLElement>('[data-catalog-item
       item = localDocument(title, { ...gradient, kind: 'gradient' });
       background = gradientCss(gradient);
       strip.style.backgroundImage = background;
-      for (const [index, code] of [...element.querySelectorAll('.gallery-stops code')].entries()) {
+      for (const [index, row] of [...element.querySelectorAll('.gallery-stops li')].entries()) {
         const stop = gradient.stops[index];
-        if (stop) code.replaceWith(colorToken(stop.color));
+        const position = row.querySelector('.stop-position');
+        if (stop) row.replaceChildren(colorToken(stop.color, undefined, locale), ...(position ? [position] : []));
       }
     } else {
       let palette: Palette = payload;
@@ -66,15 +68,20 @@ for (const element of document.querySelectorAll<HTMLElement>('[data-catalog-item
       }
       checkPalette(palette);
       if (!color) {
-        for (const [index, code] of [...element.querySelectorAll('[data-palette-code]')].entries()) {
+        for (const [index, row] of [...element.querySelectorAll('.palette-codes li')].entries()) {
           const swatch = palette.swatches[index];
-          if (swatch) code.replaceWith(colorToken(swatch.color));
+          if (swatch) {
+            const token = colorToken(swatch.color, undefined, locale);
+            token.querySelector('code')?.setAttribute('data-palette-code', '');
+            row.replaceChildren(token);
+          }
         }
       }
       item = localDocument(title, { kind: 'palette', palette });
       for (const sampled of color ? [color] : palette.swatches.map(swatch => swatch.color)) {
         const tile = node('span');
         tile.style.backgroundColor = colorCss(sampled);
+        tile.title = colorName(sampled, locale) + ' · ' + toHex(sampled).hex;
         strip.append(tile);
       }
     }

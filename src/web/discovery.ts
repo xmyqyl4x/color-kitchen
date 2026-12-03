@@ -3,6 +3,7 @@ import { paletteMoods } from '../catalog/palette-moods.js';
 import type { CatalogEntry } from '../catalog/repository.js';
 import { atlasFamilies, catalogSearchHex } from '../catalog/search.js';
 import { toHex, toSrgbFallback } from '../color/convert.js';
+import { colorName } from '../color/name.js';
 import { assertColor } from '../color/parse.js';
 import { gradientTypes, isGradientType } from '../gradient/gradient.js';
 import { catalogListOptions, type CatalogHttpDependencies } from '../http/public-catalog.js';
@@ -63,13 +64,23 @@ export function discoveryPage(deps: CatalogHttpDependencies) {
             (keyword.length ? '<p>' + t('exact') + ' · ' + keyword.map(name => '<code>' + html(name) + '</code>').join(', ') + '</p>' : '') +
             provenance : '');
       }
-      if (detail && entry.kind === 'palette' && Array.isArray(entry.payload.swatches)) {
-        const colors = entry.payload.swatches.map(({ color }) => {
-          assertColor(color);
-          return '<li><code data-palette-code>' + html(toHex(color).hex) + '</code></li>';
-        });
-        description = '<p>' + html(entry.summary) + '</p><div class="palette-codes"><p>' + html(seoLabels(locale).codes) + '</p><ul>' +
-          colors.join('') + '</ul></div>' + provenance;
+      if (entry.kind === 'palette' && Array.isArray(entry.payload.swatches)) {
+        if (detail) {
+          const colors = entry.payload.swatches.map(({ color }) => {
+            assertColor(color);
+            return '<li data-palette-swatch><span class="color-name">' + html(colorName(color, locale)) +
+              '</span> <code data-palette-code>' + html(toHex(color).hex) + '</code></li>';
+          });
+          description = '<p>' + html(entry.summary) + '</p><div class="palette-codes"><p>' + html(seoLabels(locale).codes) + '</p><ul>' +
+            colors.join('') + '</ul></div>' + provenance;
+        } else {
+          const names = entry.payload.swatches.map(({ color }) => {
+            assertColor(color);
+            return colorName(color, locale);
+          });
+          description = '<p>' + html(entry.summary) + '</p><p class="collection-color-names">' +
+            html(names.join(' · ')) + '</p>' + provenance;
+        }
       }
       if (isGradient && isGradientType(entry.payload.type)) {
         description = '<p class="gradient-gallery-type">' + t(entry.payload.type) + '</p><p>' + html(entry.summary) + '</p>';
@@ -77,7 +88,8 @@ export function discoveryPage(deps: CatalogHttpDependencies) {
           const percent = new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 1 });
           const stops = entry.payload.stops.map(({ color, position }) => {
             assertColor(color);
-            return '<li><code>' + html(toHex(color).hex) + '</code> <span>' + html(percent.format(position)) + '</span></li>';
+            return '<li data-gradient-stop><span class="color-name">' + html(colorName(color, locale)) +
+              '</span> <code>' + html(toHex(color).hex) + '</code> <span class="stop-position">' + html(percent.format(position)) + '</span></li>';
           });
           description += '<p class="gradient-gallery-type">' + t('gradientStops') + '</p><ol class="gallery-stops">' + stops.join('') + '</ol>' + provenance;
         }

@@ -1,5 +1,6 @@
 import { assertColor, inRange } from '../color/parse.js';
 import type { ColorValue, Palette } from '../model/color.js';
+import type { Locale } from '../model/locales.js';
 import type { Rect } from './layout.js';
 
 export const maxRasterPixels = 16_000_000;
@@ -11,7 +12,7 @@ export type BoardImage = Readonly<{
 }>;
 export type MoodboardInput = Readonly<{
   layout: BoardLayout; width: number; height: number; spacing: number; padding: number;
-  images: readonly BoardImage[]; palette: Palette; background: ColorValue; caption?: string; legend?: boolean;
+  images: readonly BoardImage[]; palette: Palette; background: ColorValue; caption?: string; legend?: boolean; locale?: Locale;
 }>;
 
 export function coverCrop(image: BoardImage, destination: Pick<Rect, 'width' | 'height'>): Rect {

@@ -5,6 +5,7 @@ import { createBrowserMedia } from '../browser/media.js';
 import { workspaceRepository } from '../browser/repository.js';
 import { colorCss } from '../color/css.js';
 import { toHex } from '../color/convert.js';
+import { colorName } from '../color/name.js';
 import { parseColor } from '../color/parse.js';
 import type { MediaResults, MediaTask } from '../media/protocol.js';
 import type { ColorValue } from '../model/color.js';
@@ -93,11 +94,13 @@ function showPixels(preview: MediaResults['image-preview']['preview']) {
 function renderColors(colors: readonly ColorValue[]) {
   output.replaceChildren(...colors.map(color => {
     const item = node('a', undefined, 'image-color');
+    const hex = toHex(color).hex;
+    const described = colorName(color, locale);
     item.href = '/' + locale + '/color-inspector#color=' + encodeURIComponent(colorCss(color));
-    item.setAttribute('aria-label', screenTitle(locale, 'color-inspector') + ' · ' + toHex(color).hex);
+    item.setAttribute('aria-label', screenTitle(locale, 'color-inspector') + ' · ' + described + ' · ' + hex);
     const tile = node('span');
     tile.style.backgroundColor = colorCss(color);
-    item.append(tile, node('code', toHex(color).hex));
+    item.append(tile, node('span', described, 'color-name'), node('code', hex));
     return item;
   }));
 }
@@ -134,7 +137,7 @@ async function choose(sources: readonly Blob[]) {
       const prior = readBoard();
       const next: BoardDocument = { ...prior, assetIds: incoming.map(asset => asset.id), placements: {},
         layout: prior.layout === 'two-image' && incoming.length !== 2 ? 'bottom-strip' : prior.layout };
-      const task = await boardTask(next, async id => incoming.find(asset => asset.id === id) ?? null);
+      const task = await boardTask(next, async id => incoming.find(asset => asset.id === id) ?? null, undefined, locale);
       const render = await job(task, signal);
       signal.throwIfAborted();
       assets = incoming;
@@ -286,7 +289,7 @@ if (isBoard) {
   get('board-render').addEventListener('click', () => {
     void work(async signal => {
       const next = readBoard();
-      const task = await boardTask(next, readAsset);
+      const task = await boardTask(next, readAsset, undefined, locale);
       const result = await job(task, signal);
       signal.throwIfAborted();
       board = next;
@@ -327,7 +330,7 @@ if (isBoard) {
         refreshBackground();
         input('board-legend').checked = saved.composition.legend === true;
       }
-      await work(async signal => { showBoard((await job(await boardTask(saved, readAsset), signal)).blob); });
+      await work(async signal => { showBoard((await job(await boardTask(saved, readAsset, undefined, locale), signal)).blob); });
     } catch { status.textContent = t('bad'); }
   }
   const save = get<HTMLButtonElement>('board-save');
@@ -338,7 +341,7 @@ if (isBoard) {
     updateBoardActions();
     try {
       const next = readBoard();
-      const preview = await media.jobs.start(await boardTask(next, readAsset)).result;
+      const preview = await media.jobs.start(await boardTask(next, readAsset, undefined, locale)).result;
       const saved = await repository.saveDocument(next, {
         expectedRevision: savedRevision, updatedAt: Date.now(), newAssets: assets.filter(asset => !savedIds.has(asset.id)),
       });

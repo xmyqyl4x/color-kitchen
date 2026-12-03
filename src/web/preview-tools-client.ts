@@ -1,5 +1,6 @@
 import { createBrowserMedia } from '../browser/media.js';
 import { colorCss } from '../color/css.js';
+import { colorName } from '../color/name.js';
 import { parseColor } from '../color/parse.js';
 import type { Palette } from '../model/color.js';
 import { composePreview, previewDefaultColors, type PreviewRole, type PreviewVariant, type Template } from '../preview/layout.js';
@@ -21,7 +22,7 @@ const palette: Palette = readActivePalette()?.palette ?? { roles: {},
     ({ id: 'preview-' + index, locked: false, color: parseColor(hex) })) };
 const swatches = new Map(palette.swatches.map(({ id, color }) => [id, color]));
 function addSwatches(target: HTMLSelectElement) {
-  for (const [id, color] of swatches) target.add(new Option(colorCode(color), id));
+  for (const [id, color] of swatches) target.add(new Option(colorName(color, locale) + ' · ' + colorCode(color), id));
 }
 function listen(id: string, event: string, action: () => void) { get(id).addEventListener(event, action); }
 function textFile(text: string, filename: string, mime: string) {
@@ -41,7 +42,7 @@ function mountPreview() {
   let inspected = '';
   const pickers = mappings.map(field => {
     const role = field.dataset.previewRole as PreviewRole;
-    field.add(new Option(t('default') + ' · ' + colorCode(defaults[role]), ''));
+    field.add(new Option(t('default') + ' · ' + colorName(defaults[role], locale) + ' · ' + colorCode(defaults[role]), ''));
     addSwatches(field);
     field.value = Object.hasOwn(palette.roles, role) ? palette.roles[role]! : '';
     const picker = colorSelect(field, id => id ? swatches.get(id) : defaults[role]);
@@ -51,7 +52,7 @@ function mountPreview() {
   function render() {
     defaults = previewDefaultColors(variant().theme);
     for (const { field, role, picker } of pickers) {
-      field.options[0]!.text = t('default') + ' · ' + colorCode(defaults[role]);
+      field.options[0]!.text = t('default') + ' · ' + colorName(defaults[role], locale) + ' · ' + colorCode(defaults[role]);
       picker.refresh();
     }
     const plan = composePreview(template(), variant(), mapped());

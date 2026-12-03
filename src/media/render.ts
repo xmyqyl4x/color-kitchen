@@ -1,6 +1,7 @@
 import { colorCss } from '../color/css.js';
 import { toHex } from '../color/convert.js';
 import { checkContrast } from '../color/contrast.js';
+import { colorName } from '../color/name.js';
 import { assertColor, parseColor } from '../color/parse.js';
 import type { ColorValue } from '../model/color.js';
 import { composePreview, type Rect } from '../preview/layout.js';
@@ -90,9 +91,13 @@ export async function renderMoodboard(task: Extract<MediaTask, { kind: 'moodboar
           frame.rect.x, frame.rect.y, frame.rect.width, frame.rect.height);
       } finally { bitmap.close(); }
     }
+    const legendLocale = layout.locale ?? 'en';
     for (const swatch of plan.swatches) {
       fill(context, swatch.rect, swatch.color);
-      if (swatch.showLegend) label(context, swatch.rect, toHex(swatch.color).hex, readableInk(swatch.color, opaqueBacking), 12);
+      if (swatch.showLegend) {
+        const legend = `${colorName(swatch.color, legendLocale)} · ${toHex(swatch.color).hex}`;
+        label(context, swatch.rect, legend, readableInk(swatch.color, opaqueBacking), 12);
+      }
     }
     if (plan.caption) label(context, plan.caption.rect, plan.caption.text, readableInk(opaqueBacking), 16);
   }, task.backing);

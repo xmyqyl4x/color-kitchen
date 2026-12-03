@@ -44,7 +44,7 @@ test('the base gallery adds 40 original palettes and preserves the existing publ
       }
       const tags = await client.query<{ slug: keyof typeof paletteMoods; locale: keyof typeof paletteMoods.pastel; label: string }>(
         `SELECT t.slug,tt.locale,tt.label FROM ck.tag t JOIN ck.tag_text tt USING (tag_id) WHERE t.facet='mood'`);
-      assert.equal(tags.rows.length, 40);
+      assert.equal(tags.rows.length, Object.keys(paletteMoods).length * locales.length);
       for (const { slug, locale, label } of tags.rows) assert.equal(label, paletteMoods[slug][locale]);
 
       await withBrowserPage(async page => {

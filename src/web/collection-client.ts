@@ -3,6 +3,8 @@ import type { CreativeDocument } from '../browser/document.js';
 import { createBrowserMedia } from '../browser/media.js';
 import { workspaceRepository, type DeletedDocument } from '../browser/repository.js';
 import { colorCss } from '../color/css.js';
+import { colorName } from '../color/name.js';
+import { colorCode } from './color-controls.js';
 import { readActiveDraft, readGradientDraft, storeActivePalette, storeGradientDraft } from './draft.js';
 import { openExportDrawer } from './export-drawer.js';
 import { collectionText } from './collection-text.js';
@@ -61,10 +63,11 @@ function render() {
     for (const color of colors) {
       const tile = node('span');
       tile.style.backgroundColor = colorCss(color);
+      tile.title = colorName(color, locale) + ' · ' + colorCode(color);
       strip.append(tile);
     }
     const content = node('div', undefined, 'collection-card-body');
-    content.append(node('h2', item.name));
+    content.append(node('h2', item.name), node('p', colors.map(color => colorName(color, locale)).join(' · '), 'collection-color-names'));
     const label = node('label', t('tags'));
     const tags = node('input');
     tags.value = item.tags?.join(', ') ?? '';

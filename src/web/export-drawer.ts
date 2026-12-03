@@ -1,6 +1,7 @@
 import type { CreativeDocument, StoredAsset } from '../browser/document.js';
 import { boardTask } from '../browser/board.js';
 import { createBrowserMedia } from '../browser/media.js';
+import { colorName } from '../color/name.js';
 import { parseColor } from '../color/parse.js';
 import type { PaletteTextFormat } from '../export/text.js';
 import type { Locale } from '../model/locales.js';
@@ -44,7 +45,11 @@ export function openExportDrawer(locale: Locale, creative: CreativeDocument, rea
   const backing = node('label', t('backing'));
   const backingChoice = node('select');
   backingChoice.id = 'export-backing';
-  backingChoice.append(new Option(t('choose'), ''), new Option('#FFFFFF', '#FFFFFF'), new Option('#000000', '#000000'));
+  backingChoice.append(
+    new Option(t('choose'), ''),
+    new Option(colorName(parseColor('#FFFFFF'), locale) + ' · #FFFFFF', '#FFFFFF'),
+    new Option(colorName(parseColor('#000000'), locale) + ' · #000000', '#000000'),
+  );
   backing.append(backingChoice);
   const assets = node('label', t('assets'));
   const include = node('input');
@@ -67,7 +72,7 @@ export function openExportDrawer(locale: Locale, creative: CreativeDocument, rea
   actions.append(save, copy);
   const colors = creative.kind === 'gradient' ? creative.stops : creative.palette.swatches;
   const strip = node('div', undefined, 'export-swatches');
-  strip.append(...colors.map(({ color }) => colorToken(color)));
+  strip.append(...colors.map(({ color }) => colorToken(color, undefined, locale)));
   const share = creative.kind === 'palette' ? media.export.paletteShare(creative.palette) : null;
   const shareUrl = share?.fragment ? new URL('/' + locale + '/palette-studio' + share.fragment, location.origin).href : '';
   const transparent = colors.some(swatch => swatch.color.alpha < 1);
@@ -128,7 +133,7 @@ export function openExportDrawer(locale: Locale, creative: CreativeDocument, rea
         } else if (value === 'png') ({ blob, companion: text } = await media.export.gradientRaster(creative, bounds));
         else text = media.export.gradientText(creative);
       } else {
-        const task = await boardTask(creative, readAsset ?? (async () => null), opaque);
+        const task = await boardTask(creative, readAsset ?? (async () => null), opaque, locale);
         if (value === 'jpeg' && task.input.background.alpha < 1 && !opaque) {
           inspected.textContent = t('backingRequired');
           backingPicker.focus();
