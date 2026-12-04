@@ -33,8 +33,9 @@ export function gradientToolsScreen(locale: Locale, mode: 'gradient-studio' | 'g
       <a class="secondary-link" href="${pathFor(locale, other)}" id="gr-other">${html(screenTitle(locale, other))}</a>
       <p id="gr-status" role="status"></p>
     </div><div class="studio-panel">
-      <div id="gr-preview" role="img" aria-label="${t('preview')}"></div>
-      ${studio ? '' : '<ol id="gr-samples" class="gradient-samples" aria-live="polite"></ol>'}
+      <div id="gr-preview" role="${studio ? 'group' : 'img'}" aria-label="${t('preview')}"${studio ? ' data-gr-interactive="true"' : ''}></div>
+      ${studio ? '<p id="gr-readout" class="gr-readout" aria-live="polite"></p><p id="gr-hint" class="gr-hint"></p>'
+        : '<ol id="gr-samples" class="gradient-samples" aria-live="polite"></ol>'}
       <label>CSS<textarea id="gr-css" rows="5" readonly></textarea></label>
     </div></div>
   </section>`;
