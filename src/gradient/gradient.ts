@@ -132,15 +132,17 @@ export function gradientPointSampler(gradient: Gradient, bounds: GradientBounds)
   };
 }
 
+const percentCss = (value: number) => `${Number((value * 100).toFixed(6))}%`;
+
 export function gradientCss(gradient: Gradient) {
   validateGradient(gradient);
   const [x, y] = gradient.center ?? [0.5, 0.5];
-  const center = `at ${x * 100}% ${y * 100}%`;
+  const center = `at ${percentCss(x)} ${percentCss(y)}`;
   const angle = wrapHue(gradient.angle ?? (gradient.type === 'linear' ? 180 : 0));
   const shape = gradient.type === 'linear' ? `${angle}deg`
     : gradient.type === 'radial' ? `circle farthest-corner ${center}` : `from ${angle}deg ${center}`;
   const path = gradient.interpolation === 'oklch' ? ` ${gradient.huePath ?? 'shorter'} hue` : '';
-  const stops = converted(gradient).map(stop => `${colorCss(stop.color)} ${stop.position * 100}%`);
+  const stops = converted(gradient).map(stop => `${colorCss(stop.color)} ${percentCss(stop.position)}`);
   return `${gradient.type}-gradient(${shape} in ${gradient.interpolation}${path}, ${stops.join(', ')})`;
 }
 
