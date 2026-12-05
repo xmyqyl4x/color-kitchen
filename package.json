@@ -7,7 +7,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "dev": "npm run build && node dist/src/http/cli.js",
+    "dev": "([ -f dist/src/http/cli.js ] && [ -f dist/.tsbuildinfo ] && [ -z \"$(find src -type f -name '*.ts' -newer dist/.tsbuildinfo -print -quit)\" ] || npm run build) && node dist/src/http/cli.js",
     "build": "tsc",
     "lint": "tsc --noEmit",
     "start": "node dist/src/http/cli.js",

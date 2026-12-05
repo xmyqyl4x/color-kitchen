@@ -208,6 +208,7 @@ export function renderShell(request: Request, options: Readonly<{
     <title>${html(fullTitle)}</title>
     <meta name="description" content="${html(description)}">
     <meta name="keywords" itemprop="keywords" content="${html(joinSeoKeywords(locale, options.keywords ?? (!slug && !topic ? pageExtraKeywords(locale, screen) : undefined)))}">
+    <link rel="icon" href="/favicon.ico" sizes="32x32"><link rel="icon" href="/assets/favicon.svg" type="image/svg+xml"><link rel="icon" href="/assets/favicon-32x32.png" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" sizes="180x180"><meta name="theme-color" content="#faf9f5">
     ${metadata}<link rel="stylesheet" href="/assets/tokens.css"><link rel="stylesheet" href="/assets/base.css"><link rel="stylesheet" href="/assets/kitchen.css">
     <script type="importmap">${importMap}</script><script type="module" src="/src/web/shell-client.js"></script>
     ${module ? '<script type="module" src="' + html(module) + '"></script>' : ''}

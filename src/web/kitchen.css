@@ -860,7 +860,11 @@ button.template-block:focus-visible { z-index: 1; outline-color: white; box-shad
 .collection-card-body p { margin-block: .45rem; }
 .collection-card-body textarea { width: 100%; }
 .gradient-tools fieldset { margin-block: .55rem; padding: .75rem; min-width: 0; border: var(--rule-hair) solid var(--edge); border-radius: var(--radius-inner); transition: border-color var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out); }
-.gradient-tools fieldset[data-stop-active="true"] { border-color: var(--accent); background: color-mix(in oklab, var(--accent) 5%, var(--color-paper)); }
+.gradient-tools fieldset[data-stop-active="true"] {
+  border-color: var(--accent);
+  border-inline-start-width: 3px;
+  background: color-mix(in oklab, var(--accent) 7%, var(--color-paper));
+}
 .gradient-stop { display: grid; grid-template-columns: minmax(3.5rem, 1fr) minmax(0, 2fr) minmax(3.5rem, 1fr); gap: .5rem; }
 .gradient-tools fieldset button { margin-top: .45rem; }
 #gr-preview {
@@ -969,14 +973,18 @@ button.template-block:focus-visible { z-index: 1; outline-color: white; box-shad
   opacity: 0;
   transition: opacity var(--dur-short) var(--ease-out);
 }
-.gr-handle-stop[data-gr-tag-flip="below"] .gr-handle-tag {
+.gr-handle[data-gr-tag-flip="below"] .gr-handle-tag {
   top: calc(100% + 6px);
   bottom: auto;
 }
-.gr-handle-stop:hover .gr-handle-tag,
-.gr-handle-stop:focus-visible .gr-handle-tag,
+.gr-handle:hover .gr-handle-tag,
+.gr-handle:focus-visible .gr-handle-tag,
 .gr-handle-stop[data-gr-stop-active="true"] .gr-handle-tag,
-#gr-preview[data-gr-dragging="stop"] .gr-handle-stop .gr-handle-tag {
+#gr-preview[data-gr-dragging="stop"] .gr-handle-stop .gr-handle-tag,
+#gr-preview[data-gr-dragging="angle"] .gr-handle-angle .gr-handle-tag,
+#gr-preview[data-gr-dragging="center"] .gr-handle-center .gr-handle-tag,
+#gr-preview[data-gr-dragging="canvas"] .gr-handle-angle .gr-handle-tag,
+#gr-preview[data-gr-dragging="canvas"] .gr-handle-center .gr-handle-tag {
   opacity: 1;
 }
 .gr-handle-center {
@@ -987,6 +995,10 @@ button.template-block:focus-visible { z-index: 1; outline-color: white; box-shad
   border-color: rgba(15, 23, 28, 0.88);
   box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9), 0 3px 10px rgba(0, 0, 0, 0.25);
   z-index: 4;
+}
+#gr-preview[data-gr-dragging="center"] .gr-handle-center,
+#gr-preview[data-gr-dragging="angle"] .gr-handle-angle {
+  box-shadow: 0 0 0 2.5px var(--accent), 0 4px 12px rgba(0, 0, 0, 0.34);
 }
 .gr-handle-center::before {
   content: "";

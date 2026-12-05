@@ -92,9 +92,35 @@ test('all ten locales expose complete SEO metadata, unique titles/descriptions, 
       const baseIdx = html.indexOf('<link rel="stylesheet" href="/assets/base.css">');
       const kitchenIdx = html.indexOf('<link rel="stylesheet" href="/assets/kitchen.css">');
       assert.ok(tokensIdx > 0 && baseIdx > tokensIdx && kitchenIdx > baseIdx, `Wrong Refract stylesheet order on ${url}`);
+      assert.ok(html.includes('<link rel="icon" href="/favicon.ico" sizes="32x32">'), `Missing ICO favicon link on ${url}`);
+      assert.ok(html.includes('<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">'), `Missing SVG favicon link on ${url}`);
+      assert.ok(html.includes('<link rel="icon" href="/assets/favicon-32x32.png" type="image/png" sizes="32x32">'), `Missing PNG favicon link on ${url}`);
+      assert.ok(html.includes('<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" sizes="180x180">'), `Missing Apple touch icon link on ${url}`);
+      assert.ok(html.includes('<meta name="theme-color" content="#faf9f5">'), `Missing theme-color meta on ${url}`);
       assert.doesNotMatch(html, /fonts\.googleapis\.com|fonts\.gstatic\.com/i, `Unexpected external font link on ${url}`);
     }
   }
+
+  // Verify all favicon routes serve valid assets on both GET and HEAD without redirects
+  for (const [assetPath, expectedType, magicHex] of [
+    ['/favicon.ico', 'image/x-icon', '00000100'],
+    ['/assets/favicon-32x32.png', 'image/png', '89504e47'],
+    ['/assets/apple-touch-icon.png', 'image/png', '89504e47'],
+    ['/apple-touch-icon.png', 'image/png', '89504e47'],
+  ] as const) {
+    const getRes = await web(new Request(origin + assetPath));
+    assert.equal(getRes.status, 200, `Expected 200 for ${assetPath}`);
+    assert.equal(getRes.headers.get('content-type'), expectedType);
+    const bytes = Buffer.from(await getRes.arrayBuffer());
+    assert.equal(bytes.subarray(0, 4).toString('hex'), magicHex, `Invalid binary header for ${assetPath}`);
+    const headRes = await web(new Request(origin + assetPath, { method: 'HEAD' }));
+    assert.equal(headRes.status, 200, `Expected 200 HEAD for ${assetPath}`);
+  }
+  const svgRes = await web(new Request(origin + '/assets/favicon.svg'));
+  assert.equal(svgRes.status, 200);
+  assert.equal(svgRes.headers.get('content-type'), 'image/svg+xml; charset=utf-8');
+  assert.match(await svgRes.text(), /^<svg[^>]*viewBox="0 0 64 64"/);
+  assert.equal((await web(new Request(origin + '/assets/favicon.svg', { method: 'HEAD' }))).status, 200);
 });
 
 test('locale negotiation, canonical redirects, and noindex hygiene work across all new locales', async () => {

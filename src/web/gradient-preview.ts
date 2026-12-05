@@ -51,6 +51,9 @@ export function createGradientPreview(options: GradientPreviewOptions) {
 
   let selectedStopId: string | null = null;
   let drag: DragTarget | null = null;
+  let activePointerId: number | null = null;
+  let activeCaptureTarget: Element | null = null;
+  let grabOffset: Point = { x: 0, y: 0 };
   let beforeCanvasClick: Gradient | null = null;
   let canvasMoved = false;
   let canvasClickOrigin: Point | null = null;
@@ -64,11 +67,14 @@ export function createGradientPreview(options: GradientPreviewOptions) {
     return { width: Math.max(rect.width, 1), height: Math.max(rect.height, 1) };
   };
 
-  const toLocalPoint = (event: PointerEvent | MouseEvent): Point => {
+  const toLocalPoint = (event: PointerEvent | MouseEvent, clamp = false): Point => {
     const rect = preview.getBoundingClientRect();
+    const x = event.clientX - rect.left;
+    const y = event.clientY - rect.top;
+    if (!clamp) return { x, y };
     return {
-      x: Math.min(Math.max(0, event.clientX - rect.left), Math.max(rect.width, 1)),
-      y: Math.min(Math.max(0, event.clientY - rect.top), Math.max(rect.height, 1)),
+      x: Math.min(Math.max(0, x), Math.max(rect.width, 1)),
+      y: Math.min(Math.max(0, y), Math.max(rect.height, 1)),
     };
   };
 
@@ -125,51 +131,104 @@ export function createGradientPreview(options: GradientPreviewOptions) {
     onChange(gradient, reordered, target.stopId);
   };
 
+  const detachWindowDrag = () => {
+    window.removeEventListener('pointermove', onWindowPointerMove);
+    window.removeEventListener('pointerup', onWindowPointerUp);
+    window.removeEventListener('pointercancel', onWindowPointerUp);
+    window.removeEventListener('blur', onWindowBlur);
+  };
+
+  const endDrag = (pointerId?: number) => {
+    if (!drag) return;
+    const ended = drag;
+    const capture = activeCaptureTarget;
+    const releaseId = pointerId ?? activePointerId;
+    drag = null;
+    activePointerId = null;
+    activeCaptureTarget = null;
+    grabOffset = { x: 0, y: 0 };
+    detachWindowDrag();
+    delete preview.dataset.grDragging;
+    if (capture && releaseId !== null) {
+      try { capture.releasePointerCapture(releaseId); } catch { /* ignore */ }
+    }
+    if (ended.kind === 'stop') {
+      onChange(getGradient(), false, ended.stopId);
+    }
+  };
+
+  const onWindowPointerMove = (event: PointerEvent) => {
+    if (!drag) return;
+    if (activePointerId !== null && event.pointerId !== activePointerId) return;
+    if (event.pointerType === 'mouse' && event.buttons === 0) {
+      endDrag(event.pointerId);
+      return;
+    }
+    event.preventDefault();
+    const raw = toLocalPoint(event, false);
+    if (drag.kind === 'canvas' && canvasClickOrigin && Math.hypot(raw.x - canvasClickOrigin.x, raw.y - canvasClickOrigin.y) > 4) {
+      canvasMoved = true;
+    }
+    applyPointer(drag, { x: raw.x + grabOffset.x, y: raw.y + grabOffset.y });
+  };
+
+  const onWindowPointerUp = (event: PointerEvent) => {
+    if (!drag) return;
+    if (activePointerId !== null && event.pointerId !== activePointerId) return;
+    endDrag(event.pointerId);
+  };
+
+  const onWindowBlur = () => endDrag();
+
+  const handleAnchorPoint = (target: DragTarget): Point | null => {
+    if (target.kind === 'canvas' || target.kind === 'angle') return null;
+    const current = getGradient();
+    if (target.kind === 'stop' && current.type === 'conic') return null;
+    const layout = computeGradientOverlay(current, getBounds());
+    if (target.kind === 'center') return layout.center;
+    const marker = layout.stops.find(item => item.id === target.stopId);
+    return marker ? { x: marker.x, y: marker.y } : null;
+  };
+
   const startDrag = (event: PointerEvent, target: DragTarget, captureTarget: Element) => {
     if (event.button !== 0) return;
     event.preventDefault();
     event.stopPropagation();
-    const point = toLocalPoint(event);
+    if (drag) endDrag();
+    const raw = toLocalPoint(event, false);
     if (target.kind === 'canvas') {
+      const clamped = toLocalPoint(event, true);
       const now = performance.now();
       const isSecondClick = Boolean(
         beforeCanvasClick && canvasClickOrigin && now - lastCanvasDownAt < 500 &&
-        Math.hypot(point.x - canvasClickOrigin.x, point.y - canvasClickOrigin.y) <= 8,
+        Math.hypot(clamped.x - canvasClickOrigin.x, clamped.y - canvasClickOrigin.y) <= 8,
       );
       if (isSecondClick) return;
       beforeCanvasClick = getGradient();
       canvasMoved = false;
-      canvasClickOrigin = point;
+      canvasClickOrigin = clamped;
       lastCanvasDownAt = now;
+      grabOffset = { x: 0, y: 0 };
     } else {
       beforeCanvasClick = null;
+      const anchor = handleAnchorPoint(target);
+      grabOffset = anchor ? { x: anchor.x - raw.x, y: anchor.y - raw.y } : { x: 0, y: 0 };
     }
     drag = target;
+    activePointerId = event.pointerId;
+    activeCaptureTarget = captureTarget;
     preview.dataset.grDragging = target.kind;
-    if (target.kind === 'stop') setActiveStop(target.stopId);
-    try { captureTarget.setPointerCapture(event.pointerId); } catch { /* synthetic events may not have active pointerId */ }
-    applyPointer(target, point);
-  };
-
-  const continueDrag = (event: PointerEvent) => {
-    if (!drag) return;
-    event.preventDefault();
-    const point = toLocalPoint(event);
-    if (drag.kind === 'canvas' && canvasClickOrigin && Math.hypot(point.x - canvasClickOrigin.x, point.y - canvasClickOrigin.y) > 4) {
-      canvasMoved = true;
+    if (target.kind === 'stop') {
+      setActiveStop(target.stopId);
+      sync(getGradient());
     }
-    applyPointer(drag, point);
-  };
-
-  const endDrag = (event: PointerEvent, captureTarget: Element) => {
-    if (!drag) return;
-    const ended = drag;
-    drag = null;
-    delete preview.dataset.grDragging;
-    try { captureTarget.releasePointerCapture(event.pointerId); } catch { /* ignore */ }
-    if (ended.kind === 'stop') {
-      // Sync fieldset position value cleanly after drag completes
-      onChange(getGradient(), false, ended.stopId);
+    window.addEventListener('pointermove', onWindowPointerMove, { passive: false });
+    window.addEventListener('pointerup', onWindowPointerUp);
+    window.addEventListener('pointercancel', onWindowPointerUp);
+    window.addEventListener('blur', onWindowBlur);
+    try { captureTarget.setPointerCapture(event.pointerId); } catch { /* synthetic events may not have active pointerId */ }
+    if (target.kind === 'canvas') {
+      applyPointer(target, raw);
     }
   };
 
@@ -179,10 +238,11 @@ export function createGradientPreview(options: GradientPreviewOptions) {
     btn.type = 'button';
     btn.className = 'gr-handle gr-handle-center';
     btn.dataset.grHandle = 'center';
+    const tag = document.createElement('span');
+    tag.className = 'gr-handle-tag';
+    tag.setAttribute('aria-hidden', 'true');
+    btn.append(tag);
     btn.addEventListener('pointerdown', e => startDrag(e, { kind: 'center' }, btn));
-    btn.addEventListener('pointermove', continueDrag);
-    btn.addEventListener('pointerup', e => endDrag(e, btn));
-    btn.addEventListener('pointercancel', e => endDrag(e, btn));
     btn.addEventListener('keydown', event => {
       const step = event.shiftKey ? 0.05 : 0.02;
       const current = getGradient();
@@ -211,11 +271,11 @@ export function createGradientPreview(options: GradientPreviewOptions) {
       d: 'M8 2.25L12.75 7.5H9.6V13.75H6.4V7.5H3.25L8 2.25Z',
       fill: 'currentColor',
     }));
-    btn.append(arrow);
+    const tag = document.createElement('span');
+    tag.className = 'gr-handle-tag';
+    tag.setAttribute('aria-hidden', 'true');
+    btn.append(arrow, tag);
     btn.addEventListener('pointerdown', e => startDrag(e, { kind: 'angle' }, btn));
-    btn.addEventListener('pointermove', continueDrag);
-    btn.addEventListener('pointerup', e => endDrag(e, btn));
-    btn.addEventListener('pointercancel', e => endDrag(e, btn));
     btn.addEventListener('keydown', event => {
       const step = event.shiftKey ? 15 : 5;
       const current = getGradient();
@@ -247,9 +307,6 @@ export function createGradientPreview(options: GradientPreviewOptions) {
     tag.setAttribute('aria-hidden', 'true');
     btn.append(fill, tag);
     btn.addEventListener('pointerdown', e => startDrag(e, { kind: 'stop', stopId }, btn));
-    btn.addEventListener('pointermove', continueDrag);
-    btn.addEventListener('pointerup', e => endDrag(e, btn));
-    btn.addEventListener('pointercancel', e => endDrag(e, btn));
     btn.addEventListener('focus', () => {
       setActiveStop(stopId);
       sync(getGradient());
@@ -276,15 +333,12 @@ export function createGradientPreview(options: GradientPreviewOptions) {
     if ((event.target as HTMLElement).closest('button')) return;
     startDrag(event, { kind: 'canvas' }, preview);
   });
-  preview.addEventListener('pointermove', continueDrag);
-  preview.addEventListener('pointerup', e => endDrag(e, preview));
-  preview.addEventListener('pointercancel', e => endDrag(e, preview));
   preview.addEventListener('dblclick', event => {
     if ((event.target as HTMLElement).closest('button')) return;
     const base = !canvasMoved && beforeCanvasClick ? beforeCanvasClick : getGradient();
     beforeCanvasClick = null;
     const id = crypto.randomUUID();
-    const next = addStopAtPoint(base, toLocalPoint(event), getBounds(), id);
+    const next = addStopAtPoint(base, toLocalPoint(event, true), getBounds(), id);
     if (!next) return;
     setActiveStop(id);
     onChange(next, true, id);
@@ -324,8 +378,12 @@ export function createGradientPreview(options: GradientPreviewOptions) {
     if (layout.type === 'radial' || layout.type === 'conic') {
       const btn = ensureCenterButton();
       const [cx, cy] = gradient.center ?? [0.5, 0.5];
+      const coords = `${percentFmt.format(cx * 100)}%, ${percentFmt.format(cy * 100)}%`;
       btn.style.transform = `translate(${layout.center.x}px, ${layout.center.y}px)`;
-      btn.setAttribute('aria-label', `${t('centerHandle')}: ${percentFmt.format(cx * 100)}%, ${percentFmt.format(cy * 100)}%`);
+      btn.dataset.grTagFlip = layout.center.y < 42 ? 'below' : 'above';
+      const tag = btn.querySelector<HTMLElement>('.gr-handle-tag');
+      if (tag) tag.textContent = coords;
+      btn.setAttribute('aria-label', `${t('centerHandle')}: ${coords}`);
       btn.title = btn.getAttribute('aria-label')!;
       desiredButtons.push(btn);
     }
@@ -334,10 +392,14 @@ export function createGradientPreview(options: GradientPreviewOptions) {
       const btn = ensureAngleButton();
       const angle = wrapHue(gradient.angle ?? (gradient.type === 'linear' ? 180 : 0));
       const cleanAngle = angle === 360 ? 0 : angle;
+      const degText = `${degreeFmt.format(cleanAngle)}°`;
       btn.style.transform = `translate(${layout.angleHandle.x}px, ${layout.angleHandle.y}px)`;
+      btn.dataset.grTagFlip = layout.angleHandle.y < 42 ? 'below' : 'above';
       const arrow = btn.querySelector<HTMLElement>('.gr-angle-arrow');
       if (arrow) arrow.style.transform = `rotate(${cleanAngle}deg)`;
-      btn.setAttribute('aria-label', `${t('angleHandle')}: ${degreeFmt.format(cleanAngle)}°`);
+      const tag = btn.querySelector<HTMLElement>('.gr-handle-tag');
+      if (tag) tag.textContent = degText;
+      btn.setAttribute('aria-label', `${t('angleHandle')}: ${degText}`);
       btn.title = btn.getAttribute('aria-label')!;
       desiredButtons.push(btn);
     }

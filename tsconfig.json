@@ -8,7 +8,9 @@
     "noUncheckedIndexedAccess": true,
     "types": ["node"],
     "rootDir": ".",
-    "outDir": "dist"
+    "outDir": "dist",
+    "incremental": true,
+    "tsBuildInfoFile": "dist/.tsbuildinfo"
   },
   "include": ["src/**/*.ts", "tests/**/*.ts"]
 }
