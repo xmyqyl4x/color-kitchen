@@ -98,7 +98,7 @@ jobs:
           assert(xml.includes('<loc>' + publicOrigin + '/fr/palettes/forest-study</loc>'));
           assert(xml.includes('<loc>' + publicOrigin + '/ar/palettes/forest-study</loc>'));
           assert(!xml.includes(listener));
-          for (const asset of ['/assets/kitchen.css', '/assets/source-sans.woff2', '/assets/social-card.png', '/vendor/pdf-lib.js', '/src/web/studio-client.js']) {
+          for (const asset of ['/favicon.ico', '/assets/favicon.svg', '/assets/favicon-32x32.png', '/assets/apple-touch-icon.png', '/assets/kitchen.css', '/assets/source-sans.woff2', '/assets/social-card.png', '/vendor/pdf-lib.js', '/src/web/studio-client.js']) {
             assert.equal((await fetch(listener + asset, { method: 'HEAD' })).status, 200, asset);
           }
           JS

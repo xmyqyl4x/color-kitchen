@@ -43,13 +43,18 @@ function highlightActiveStop(stopId: string | null) {
     row.dataset.stopActive = String(row.dataset.stop === stopId);
   }
 }
-function syncStopPositionInput(stopId: string, position: number) {
-  const field = get('gr-stops').querySelector<HTMLInputElement>(`[data-stop-focus="${stopId}:position"]`);
-  if (field) field.value = String(Math.round(position * 1000) / 10);
+function syncStopPositionInputs(stops: readonly GradientStop[], preserveActive = false) {
+  const container = get('gr-stops');
+  for (const stop of stops) {
+    const field = container.querySelector<HTMLInputElement>(`[data-stop-focus="${stop.id}:position"]`);
+    if (field && (!preserveActive || document.activeElement !== field)) {
+      field.value = String(Math.round(stop.position * 1000) / 10);
+    }
+  }
 }
-function write(gradient: Gradient, redraw = true) {
+function write(gradient: Gradient, redraw = true, preserveActive = false) {
   api.edit({ type: 'replace', gradient }, api.snapshot().version);
-  render(redraw);
+  render(redraw, preserveActive);
 }
 
 const interactivePreview = studio ? createGradientPreview({
@@ -59,11 +64,7 @@ const interactivePreview = studio ? createGradientPreview({
   locale,
   getGradient: snapshot,
   onChange: (gradient, redraw, stopId) => allowed(() => {
-    write(gradient, redraw);
-    if (stopId && !redraw) {
-      const moved = gradient.stops.find(item => item.id === stopId);
-      if (moved) syncStopPositionInput(stopId, moved.position);
-    }
+    write(gradient, redraw, false);
     if (stopId) highlightActiveStop(stopId);
   }),
   onSelectStop: highlightActiveStop,
@@ -94,29 +95,53 @@ function drawStops(stops: readonly GradientStop[]) {
     const color = addField('color', colorCss(stop.color), false);
     const refreshColor = colorInput(color);
     const opacity = addField('opacity', String(Math.round(stop.color.alpha * 1000) / 10), true);
-    const change = (fromColor: boolean) => allowed(() => {
-      if (!position.validity.valid || !opacity.validity.valid) throw new RangeError('Invalid stop.');
-      const parsed = parseColor(color.value);
-      const next = { id: stop.id, position: position.valueAsNumber / 100,
-        color: { ...parsed, alpha: fromColor ? parsed.alpha : opacity.valueAsNumber / 100 } };
-      const current = snapshot();
-      const updated = current.stops.map(item => item.id === next.id ? next : item).sort((a, b) => a.position - b.position);
-      const reordered = updated.some((item, idx) => item.id !== current.stops[idx]!.id);
-      write({ ...current, stops: updated }, reordered);
-      if (!reordered) {
-        color.value = colorCss(next.color);
-        opacity.value = String(Math.round(next.color.alpha * 1000) / 10);
-        legend.textContent = t('stop') + ' ' + (index + 1) + ' · ' + colorName(next.color, locale);
-        refreshColor();
+    const change = (fromColor: boolean, live = false) => {
+      const apply = () => {
+        const posVal = position.valueAsNumber;
+        const opVal = opacity.valueAsNumber;
+        if (!position.validity.valid || !opacity.validity.valid ||
+            !Number.isFinite(posVal) || posVal < 0 || posVal > 100 ||
+            !Number.isFinite(opVal) || opVal < 0 || opVal > 100) {
+          if (live) return;
+          throw new RangeError('Invalid stop.');
+        }
+        let parsed;
+        try {
+          parsed = parseColor(color.value);
+        } catch (error) {
+          if (live) return;
+          throw error;
+        }
+        const next = { id: stop.id, position: posVal / 100,
+          color: { ...parsed, alpha: fromColor ? parsed.alpha : opVal / 100 } };
+        const current = snapshot();
+        const updated = current.stops.map(item => item.id === next.id ? next : item).sort((a, b) => a.position - b.position);
+        const reordered = updated.some((item, idx) => item.id !== current.stops[idx]!.id);
+        write({ ...current, stops: updated }, reordered, live);
+        if (!reordered) {
+          if (!live || document.activeElement !== color) color.value = colorCss(next.color);
+          if (!live || document.activeElement !== opacity) opacity.value = String(Math.round(next.color.alpha * 1000) / 10);
+          const updatedIndex = updated.findIndex(item => item.id === stop.id);
+          legend.textContent = t('stop') + ' ' + ((updatedIndex >= 0 ? updatedIndex : index) + 1) + ' · ' + colorName(next.color, locale);
+          refreshColor();
+        }
+      };
+      if (live) {
+        try { apply(); } catch { /* ignore incomplete values while typing */ }
+      } else {
+        allowed(apply);
       }
-    });
+    };
     row.addEventListener('focusin', () => {
       highlightActiveStop(stop.id);
       interactivePreview?.selectStop(stop.id);
     });
-    position.addEventListener('change', () => change(false));
-    opacity.addEventListener('change', () => change(false));
-    color.addEventListener('change', () => change(true));
+    position.addEventListener('input', () => change(false, true));
+    opacity.addEventListener('input', () => change(false, true));
+    color.addEventListener('input', () => change(true, true));
+    position.addEventListener('change', () => change(false, false));
+    opacity.addEventListener('change', () => change(false, false));
+    color.addEventListener('change', () => change(true, false));
     const remove = press(t('remove'), () => allowed(() => {
       const current = snapshot();
       write({ ...current, stops: current.stops.filter(item => item.id !== stop.id) });
@@ -129,7 +154,12 @@ function drawStops(stops: readonly GradientStop[]) {
   if (previous) [...target.querySelectorAll<HTMLElement>('[data-stop-focus]')].find(el => el.dataset.stopFocus === previous)?.focus();
 }
 
-function render(redraw = true) {
+function setFieldValue(field: HTMLInputElement, value: string, preserveActive: boolean) {
+  if (preserveActive && document.activeElement === field) return;
+  field.value = value;
+}
+
+function render(redraw = true, preserveActive = false) {
   const current = snapshot();
   const css = api.css();
   preview.style.backgroundImage = css;
@@ -139,13 +169,14 @@ function render(redraw = true) {
   select('gr-hue').disabled = current.interpolation !== 'oklch';
   if (studio) {
     select('gr-type').value = current.type;
-    input('gr-angle').value = String(current.angle ?? (current.type === 'linear' ? 180 : 0));
-    input('gr-center-x').value = String(Math.round((current.center?.[0] ?? 0.5) * 1000) / 10);
-    input('gr-center-y').value = String(Math.round((current.center?.[1] ?? 0.5) * 1000) / 10);
+    setFieldValue(input('gr-angle'), String(current.angle ?? (current.type === 'linear' ? 180 : 0)), preserveActive);
+    setFieldValue(input('gr-center-x'), String(Math.round((current.center?.[0] ?? 0.5) * 1000) / 10), preserveActive);
+    setFieldValue(input('gr-center-y'), String(Math.round((current.center?.[1] ?? 0.5) * 1000) / 10), preserveActive);
     input('gr-angle').disabled = current.type === 'radial';
     input('gr-center-x').disabled = input('gr-center-y').disabled = current.type === 'linear';
     get<HTMLButtonElement>('gr-add').disabled = current.stops.length >= 12;
     if (redraw) drawStops(current.stops);
+    else syncStopPositionInputs(current.stops, preserveActive);
     interactivePreview?.sync(current);
   } else {
     const swatches = api.sample(count());
@@ -161,15 +192,50 @@ function render(redraw = true) {
   status.textContent = storeGradientDraft(current) ? '' : c('storage');
 }
 
-function settings() {
+function settings(live = false) {
   const current = snapshot();
-  write({ ...current, type: studio ? select('gr-type').value as Gradient['type'] : current.type,
-    interpolation: select('gr-space').value as Gradient['interpolation'], huePath: select('gr-hue').value as Gradient['huePath'],
-    ...(studio ? { angle: input('gr-angle').valueAsNumber,
-      center: [input('gr-center-x').valueAsNumber / 100, input('gr-center-y').valueAsNumber / 100] as const } : {}) });
+  const nextType = studio ? select('gr-type').value as Gradient['type'] : current.type;
+  const angleField = studio ? input('gr-angle') : null;
+  const cxField = studio ? input('gr-center-x') : null;
+  const cyField = studio ? input('gr-center-y') : null;
+  let angle = current.angle;
+  let center = current.center;
+  if (studio && angleField && cxField && cyField) {
+    if (nextType !== 'radial') {
+      const rawAngle = angleField.valueAsNumber;
+      if (!Number.isFinite(rawAngle)) {
+        if (live) return;
+        throw new RangeError('Invalid angle.');
+      }
+      angle = rawAngle;
+    }
+    if (nextType !== 'linear') {
+      const rawCx = cxField.valueAsNumber;
+      const rawCy = cyField.valueAsNumber;
+      if (!Number.isFinite(rawCx) || rawCx < 0 || rawCx > 100 || !Number.isFinite(rawCy) || rawCy < 0 || rawCy > 100) {
+        if (live) return;
+        throw new RangeError('Invalid center.');
+      }
+      center = [rawCx / 100, rawCy / 100] as const;
+    }
+  }
+  write({
+    ...current,
+    type: nextType,
+    interpolation: select('gr-space').value as Gradient['interpolation'],
+    huePath: select('gr-hue').value as Gradient['huePath'],
+    ...(studio ? { angle, center } : {}),
+  }, false, live);
 }
 for (const id of ['gr-space', 'gr-hue', ...(studio ? ['gr-type', 'gr-angle', 'gr-center-x', 'gr-center-y'] : [])]) {
-  get(id).addEventListener('change', () => allowed(settings));
+  get(id).addEventListener('change', () => allowed(() => settings(false)));
+}
+if (studio) {
+  for (const id of ['gr-angle', 'gr-center-x', 'gr-center-y']) {
+    get(id).addEventListener('input', () => {
+      try { settings(true); } catch { /* ignore incomplete input mid-typing */ }
+    });
+  }
 }
 get('gr-reverse').addEventListener('click', () => allowed(() => {
   api.edit({ type: 'reverse' }, api.snapshot().version); render();
