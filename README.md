@@ -14,7 +14,9 @@ Start the compiled HTTP server with `npm start` (or `npm run dev` to build and s
 
 The [private HTTP contract](docs/private-http.md) covers application identity, project access and theme release APIs.
 
-The [local release runbook](docs/local-release.md) covers the Docker image, rollout checks and recovery.
+The [Cloud Run deployment runbook](docs/cloudrun-deploy.md) documents the exact Cloud Shell pre-flight checks, multi-container `app-container` deploy command, post-deploy verification, and rollback steps for `www.color-kitchen.com`.
+
+The [local release runbook](docs/local-release.md) covers the local Docker image, rollout checks and recovery.
 
 ## Export fidelity
 
